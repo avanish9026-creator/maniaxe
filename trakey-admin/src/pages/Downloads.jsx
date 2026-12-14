@@ -32,7 +32,7 @@ const FILES = [
   {"g": "T-Labs", "f": "TLABS.zip", "s": "80.61 MB", "u": "https://www.dropbox.com/scl/fi/z415o27zpzrx1tma8rine/TLABS.zip?rlkey=ijbmcydwsv0nzbw2eiq5v6v8t&st=ne4tvv6m&dl=0"},
   {"g": "TLP bundles", "f": "TLP_APP_3_APK.zip", "s": "524.04 MB", "u": "https://www.dropbox.com/scl/fi/vro1ifh74a682vrxrmcwl/TLP_APP_3_APK.zip?rlkey=u3gywxehd56krl4yfvoq0d32z&st=72z9mc8e&dl=0"},
   {"g": "TLP bundles", "f": "TLP_WEB_4_SS.zip", "s": "3.83 MB", "u": "https://www.dropbox.com/scl/fi/dm1r4xutf9mj77ywog2ub/TLP_WEB_4_SS.zip?rlkey=e8639tuwwvl4sizljnu1efuf4&st=7cmd9j1x&dl=0"},
-  {"g": "TLP bundles", "f": "TLP1-_TKY_V512-UP2.zip", "s": "806.66 MB", "u": "https://www.dropbox.com/scl/fi/5rjr4zlt6rdf0rgsv8x6z/TLP1-_TKY_V512-UP2.zip?rlkey=w53vynx83s8nhesd3u9s66mml&st=3tlifu33&dl=0"},
+  {"g": "TLP bundles", "f": "TLP1_TKY_V512-UP2.zip", "s": "806.66 MB", "u": "https://www.dropbox.com/scl/fi/5rjr4zlt6rdf0rgsv8x6z/TLP1-_TKY_V512-UP2.zip?rlkey=w53vynx83s8nhesd3u9s66mml&st=3tlifu33&dl=0"},
   {"g": "TLP bundles", "f": "TLP2_LDA_V123.zip", "s": "87.24 MB", "u": "https://www.dropbox.com/scl/fi/uq9pbkq8eniydox5vlzv0/TLP2_LDA_V123.zip?rlkey=nivta0m7k3uwod82eu3fp0n8o&st=714veg0x&dl=0"},
   {"g": "TLP bundles", "f": "TLP3_RLO_V01.zip", "s": "143.96 MB", "u": "https://www.dropbox.com/scl/fi/1fc99dg047ban4wyi330w/TLP3_RLO_V01.zip?rlkey=jh1egojdyfokxadcezu0s2n4a&st=sz0iyjvb&dl=0"},
   {"g": "TLP bundles", "f": "TLP4_MNX_04-UP.zip", "s": "29.33 MB", "u": "https://www.dropbox.com/scl/fi/ea6sxhfr74bcmtzp3lqif/TLP4_MNX_04-UP.zip?rlkey=r25v6mvlwg6zp34tz9v6cqg65&st=tz029ou1&dl=0"},
