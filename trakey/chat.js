@@ -1,66 +1,144 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { openKeyBlob, readIndex, readFile, unseal } from "./chat-crypto.js";
+// My Chat, shown inside Trakey Web. It stays loaded while you move around the site.
+import { GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { openKeyBlob, readIndex, readFile, sealLine } from "./chat-crypto.js";
 
-const auth = getAuth(initializeApp({ apiKey: "AIzaSyDjq71StPRBPhJ5Fplt1Bhe7D96An3V1lc", authDomain: "trakey-b6002.firebaseapp.com", projectId: "trakey-b6002", appId: "1:164803851209:web:9ecca1501b27e0afadee18" }));
+const API = "https://www.googleapis.com/drive/v3/files", TOKEN = "trakey_chat_token";
 const $ = (id) => document.getElementById(id);
-const say = (s) => { $("status").textContent = s; };
-const API = "https://www.googleapis.com/drive/v3/files";
-let token, files = [], key, messages = [];
+const say = (s) => { $("cStatus").textContent = s; };
+const decode = (b) => new TextDecoder().decode(b);
+let auth, token = sessionStorage.getItem(TOKEN), files = [], key = null, messages = [];
 
-onAuthStateChanged(auth, (u) => {
-  if (!u) { key = null; messages = []; $("list").replaceChildren(); $("chat").hidden = $("unlock").hidden = $("connect").hidden = true; return say("Sign in on the Trakey page first, then come back."); }
-  $("connect").hidden = false;
-  say("Read-only view of your last My Chat backup.");
-});
+// The unlocked key is kept as a non-exportable CryptoKey, so the password is typed once per computer.
+function store(mode, work) {
+  return new Promise((ok, fail) => {
+    const open = indexedDB.open("trakey_chat", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("k");
+    open.onerror = () => fail(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction("k", mode), r = work(tx.objectStore("k"));
+      tx.oncomplete = () => { open.result.close(); ok(r.result); };
+      tx.onerror = () => fail(tx.error);
+    };
+  });
+}
+const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete("me")).catch(() => {});
 
-async function drive(url) {
-  const r = await fetch(url, { headers: { Authorization: "Bearer " + token } });
-  if (!r.ok) throw new Error("Google Drive error " + r.status + (r.status === 401 ? ". Reload and connect again." : ""));
+async function forget() {
+  key = null; messages = []; token = null;
+  sessionStorage.removeItem(TOKEN);
+  $("cList").replaceChildren();
+  await remember(null);
+}
+
+export async function mount(root, firebaseAuth) {
+  auth = firebaseAuth;
+  root.innerHTML = `<h2>My Chat</h2><p class="sub" id="cStatus" role="status"></p>
+    <div class="chatbox">
+      <button class="btn" id="cConnect">Connect Google Drive</button>
+      <div id="cUnlock" hidden><input id="cPw" type="password" placeholder="Backup password" autocomplete="off">
+        <label class="m"><input id="cKeep" type="checkbox" checked> Keep unlocked on this computer</label><br><button class="btn" id="cOpen">Open chat</button></div>
+      <div id="cChat" hidden><input id="cQ" type="search" placeholder="Search messages"><div id="cList"></div>
+        <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend">Send</button></div></div>
+    </div>
+    <button class="mini" id="cForget" hidden>Lock and forget this computer</button>`;
+  $("cConnect").onclick = () => run(connect);
+  $("cOpen").onclick = () => run(unlock);
+  $("cPw").onkeydown = (e) => { if (e.key === "Enter") run(unlock); };
+  $("cQ").oninput = () => show();
+  $("cSend").onclick = () => run(send);
+  $("cText").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(send); } };
+  $("cForget").onclick = async () => { await forget(); screen(); say("Locked."); };
+  onAuthStateChanged(auth, (u) => { if (!u) forget(); });
+
+  const saved = await store("readonly", (s) => s.get("me")).catch(() => null);
+  if (saved?.uid === auth.currentUser?.uid) key = saved.key;
+  screen();
+  if (token && key) await run(load);
+  else say(token ? "Enter your My Chat backup password." : "Connect Google Drive to open your chat.");
+}
+
+async function drive(url, init = {}) {
+  const r = await fetch(url, { ...init, headers: { Authorization: "Bearer " + token } });
+  if (r.status === 401) { token = null; sessionStorage.removeItem(TOKEN); screen(); }
+  if (!r.ok) throw new Error("Google Drive error " + r.status + (r.status === 401 ? ". Connect Google Drive again." : ""));
   return new Uint8Array(await r.arrayBuffer());
 }
 const get = (f) => drive(`${API}/${f.id}?alt=media`);
 const named = (name) => files.filter((f) => f.name === name); // newest first
 
-$("connect").onclick = async () => {
-  try {
-    const p = new GoogleAuthProvider();
-    p.addScope("https://www.googleapis.com/auth/drive.appdata");
-    p.setCustomParameters({ login_hint: auth.currentUser.email });
-    token = GoogleAuthProvider.credentialFromResult(await reauthenticateWithPopup(auth.currentUser, p)).accessToken;
-    say("Looking for your backup…");
-    files = []; let page = "";
-    do {
-      const o = JSON.parse(new TextDecoder().decode(await drive(`${API}?spaces=appDataFolder&pageSize=1000&orderBy=modifiedTime desc&fields=nextPageToken,files(id,name,modifiedTime)${page ? "&pageToken=" + page : ""}`)));
-      files.push(...o.files); page = o.nextPageToken;
-    } while (page);
-    if (!named("chat_key.json").length || !named("chat_index.bin").length) return say("No My Chat backup found. On your phone, open My Chat > Backup and tap Back up now.");
-    $("connect").hidden = true; $("unlock").hidden = false;
-    say("Enter your My Chat backup password.");
-  } catch (e) { say(e.message); }
+const screen = () => {
+  $("cConnect").hidden = !!token;
+  $("cUnlock").hidden = !token || !!key;
+  $("cChat").hidden = !key || !messages.length;
+  $("cForget").hidden = !key;
 };
 
-$("open").onclick = async () => {
+async function listFiles() {
+  files = []; let page = "";
+  do {
+    const o = JSON.parse(decode(await drive(`${API}?spaces=appDataFolder&pageSize=1000&orderBy=modifiedTime desc&fields=nextPageToken,files(id,name,modifiedTime)${page ? "&pageToken=" + page : ""}`)));
+    files.push(...o.files); page = o.nextPageToken;
+  } while (page);
+}
+
+// phone backup plus the messages written on the web that the phone has not collected yet
+async function load() {
+  say("Loading your chat…");
+  await listFiles();
+  const waiting = [];
+  for (const f of files.filter((f) => f.name.startsWith("chat_web_"))) waiting.push(...await readIndex(key, await get(f)));
+  for (const i of named("chat_index.bin")) {
+    const list = await readIndex(key, await get(i));
+    if (!list.length) continue;
+    const have = new Set(list.map((m) => m.id));
+    messages = [...list, ...waiting.filter((m) => !have.has(m.id)).map((m) => ({ ...m, waiting: true }))].sort((a, b) => a.ts - b.ts);
+    say(`${messages.length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
+    screen(); show(); toEnd();
+    return;
+  }
+  key = null; await remember(null); screen();
+  say(named("chat_index.bin").length ? "Your backup key changed. Enter the backup password again." : "No My Chat backup found. On your phone, tap Back up now.");
+}
+const toEnd = () => $("cList").lastElementChild?.scrollIntoView({ block: "end" });
+const run = async (job) => { try { await job(); } catch (e) { say(e.message); } };
+
+async function connect() {
+  const p = new GoogleAuthProvider();
+  p.addScope("https://www.googleapis.com/auth/drive.appdata");
+  p.setCustomParameters({ login_hint: auth.currentUser.email });
+  token = GoogleAuthProvider.credentialFromResult(await reauthenticateWithPopup(auth.currentUser, p)).accessToken;
+  sessionStorage.setItem(TOKEN, token);
+  screen();
+  if (key) await load(); else say("Enter your My Chat backup password.");
+}
+
+async function unlock() {
   say("Unlocking…");
+  await listFiles();
+  for (const k of named("chat_key.json")) {
+    try { key = await openKeyBlob(decode(await get(k)), $("cPw").value); break; } catch { /* try an older key file */ }
+  }
+  if (!key) return say("Could not open the backup. Check the password.");
+  $("cPw").value = "";
+  if ($("cKeep").checked) await remember({ uid: auth.currentUser.uid, key });
+  await load();
+}
+
+async function send() {
+  const x = $("cText").value.trim();
+  if (!x) return;
+  $("cSend").disabled = true;
   try {
-    let found = null;
-    for (const k of named("chat_key.json")) {
-      try { key = await openKeyBlob(new TextDecoder().decode(await get(k)), $("pw").value); } catch { continue; }
-      for (const i of named("chat_index.bin")) {
-        const list = await readIndex(key, await get(i));
-        if (list.length) { found = i; messages = list; break; }
-      }
-      if (found) break;
-    }
-    if (!found) return say("Could not open the backup. Check the password.");
-    $("pw").value = ""; $("unlock").hidden = true; $("chat").hidden = false;
-    say(`${messages.length} messages · backed up ${new Date(found.modifiedTime).toLocaleString()}`);
-    show();
-    scrollTo(0, document.body.scrollHeight);
-  } catch (e) { say(e.message); }
-};
-$("pw").onkeydown = (e) => { if (e.key === "Enter") $("open").click(); };
-$("q").oninput = () => show();
+    const now = Date.now(), m = { id: now, ts: now, k: "text", x, u: now };
+    const form = new FormData();
+    form.append("metadata", new Blob([JSON.stringify({ name: `chat_web_${now}.bin`, parents: ["appDataFolder"] })], { type: "application/json" }));
+    form.append("file", new Blob([await sealLine(key, m)]));
+    await drive("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", body: form });
+    messages.push({ ...m, waiting: true });
+    $("cText").value = "";
+    show(); toEnd();
+  } finally { $("cSend").disabled = false; }
+}
 
 const el = (tag, cls, txt) => { const n = document.createElement(tag); n.className = cls || ""; if (txt) n.textContent = txt; return n; };
 
@@ -90,12 +168,21 @@ function body(m) {
     };
     box.append(b);
   }
-  if (m.x) box.append(el("div", "", m.x));
+  if (m.x) {
+    const t = el("div");
+    m.x.split(/(https?:\/\/[^\s<>"]+)/).forEach((part, i) => {
+      if (i % 2 === 0) return t.append(part);
+      const a = el("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; t.append(a);
+    });
+    const c = el("button", "copy", "Copy");
+    c.onclick = () => navigator.clipboard.writeText(m.x).then(() => { c.textContent = "Copied"; setTimeout(() => { c.textContent = "Copy"; }, 1500); });
+    box.append(t, c);
+  }
   return box;
 }
 
 function show() {
-  const q = $("q").value.trim().toLowerCase();
+  const q = $("cQ").value.trim().toLowerCase();
   seen.disconnect();
   let day = "";
   const out = [];
@@ -109,8 +196,8 @@ function show() {
       b.onclick = () => { const c = body(m); b.replaceWith(c); setTimeout(() => c.replaceWith(b), 20000); };
       row.append(b);
     } else row.append(body(m));
-    row.append(el("small", "", [m.p ? "Pinned" : "", m.e ? "Edited" : "", when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")));
+    row.append(el("small", "", [m.waiting ? "Waiting for phone" : "", m.p ? "Pinned" : "", m.e ? "Edited" : "", when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")));
     out.push(row);
   }
-  $("list").replaceChildren(...out);
+  $("cList").replaceChildren(...out);
 }

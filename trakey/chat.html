@@ -1,35 +1,4 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Chat · Trakey Web</title>
-<link rel="icon" type="image/png" href="../assets/trakey-logo.png">
-<link rel="stylesheet" href="app.css">
-<script>try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<style>
-main { max-width: 720px; margin: 0 auto; padding: 16px; }
-#list { display: flex; flex-direction: column; gap: 8px; }
-.msg { align-self: flex-end; max-width: 85%; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg img { display: block; max-width: 100%; max-height: 360px; border-radius: 12px; }
-.msg small, .day { display: block; color: var(--sub); font-size: 12px; }
-.day { align-self: center; margin-top: 10px; }
-input { width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 8px 0; }
-[hidden] { display: none !important; }
-</style>
-</head>
-<body>
-<main>
-  <a class="chip" href="index.html">← Trakey</a>
-  <h2>My Chat</h2>
-  <p class="sub" id="status" role="status">Checking sign-in…</p>
-  <button class="btn" id="connect" hidden>Connect Google Drive</button>
-  <div id="unlock" hidden>
-    <input id="pw" type="password" placeholder="Backup password" autocomplete="off">
-    <button class="btn" id="open">Open chat</button>
-  </div>
-  <div id="chat" hidden><input id="q" type="search" placeholder="Search messages"><div id="list"></div></div>
-</main>
-<script type="module" src="chat.js"></script>
-</body>
-</html>
+<title>My Chat</title>
+<script>location.replace("index.html#chat");</script>

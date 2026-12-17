@@ -29,7 +29,7 @@ try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t =
   </div>
   <div class="lg-art" aria-hidden="true">
     <div class="phone">
-      <div class="ph-head"><div class="avatar">A</div><div class="who"><small>Good morning</small><b>Aarav</b></div></div>
+      <div class="ph-head"><div class="avatar">T</div><div class="who"><small>Good morning</small><b>Trakey</b></div></div>
       <div class="stats"><div class="card stat"><b>3</b><span>tasks left</span></div><div class="card stat"><b>12 d</b><span>best streak</span></div></div>
       <div class="sec"><h3>Up next</h3><a>View all</a></div>
       <div class="group">
@@ -52,7 +52,7 @@ try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t =
   <main>
     <div id="top"></div>
     <div class="banner" id="banner"></div>
-    <div id="view"></div>
+    <div id="view"></div><section id="chatview" hidden></section>
   </main>
   <nav id="bar" aria-label="Main"></nav>
 </div>
@@ -484,9 +484,9 @@ document.addEventListener("click", (e) => {
 
 /* Same structure as the app: 4 main tabs, everything else lives inside one of them. */
 const TOP = [["overview", "Home", "home"], ["organise", "Organise", "organise"], ["challenges", "Challenges", "trophy"], ["learn", "Learn", "school"]];
-const PARENT = { overview: "overview", report: "overview", organise: "organise", notes: "organise", tasks: "organise", goals: "organise", habits: "organise",
+const PARENT = { chat: "organise", overview: "overview", report: "overview", organise: "organise", notes: "organise", tasks: "organise", goals: "organise", habits: "organise",
   challenges: "challenges", exam: "challenges", questions: "challenges", games: "challenges", learn: "learn" };
-const BACK = { report: ["overview", "Home"], notes: ["organise", "Organise"], tasks: ["organise", "Organise"], goals: ["organise", "Organise"], habits: ["organise", "Organise"],
+const BACK = { chat: ["organise", "Organise"], report: ["overview", "Home"], notes: ["organise", "Organise"], tasks: ["organise", "Organise"], goals: ["organise", "Organise"], habits: ["organise", "Organise"],
   exam: ["challenges", "Challenges"], questions: ["challenges", "Challenges"], games: ["challenges", "Challenges"] };
 const routeOf = () => { const t = location.hash.slice(1); return PARENT[t] ? t : "overview"; };
 
@@ -502,18 +502,24 @@ function accountDialog() {
   const dlg = $("dlg"), f = $("dlgform"), u = auth.currentUser, cur = themeGet();
   f.innerHTML = `<h3>Account</h3>
     <div class="me" style="margin-bottom:6px"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(M ? M.profile.name || u?.displayName || "Trakey user" : u?.displayName || "")}</b><span>${esc(u?.email || "")}</span></div></div>
-    <label>Appearance</label>
+    <button type="button" class="mini" id="acset">Profile and settings</button>
+    <label>Website appearance</label>
     <div class="seg">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${cur === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
     <div class="btnrow" style="justify-content:space-between;margin-top:22px"><button type="button" class="mini danger" id="acout">${ICON.logout}Sign out</button><button type="button" class="btn" id="acclose" style="min-height:44px">Done</button></div>
-    <p class="m" style="margin:18px 0 0"><a href="chat.html">My Chat</a> &middot; <a href="../app.html">Trakey app &amp; downloads</a> &middot; <a href="features.html">What Trakey can do</a></p>`;
+    <p class="m" style="margin:18px 0 0"><a href="#chat">My Chat</a> &middot; <a href="../app.html">Trakey app &amp; downloads</a> &middot; <a href="features.html">What Trakey can do</a></p>`;
   f.onsubmit = (e) => e.preventDefault();
   f.onchange = (e) => { if (e.target.name === "theme") { themeSet(e.target.value); render(); } };
   $("acclose").onclick = () => dlg.close();
+  $("acset").onclick = () => {
+    dlg.close();
+    import("./settings.js").then((m) => m.openSettings({ app, uid: u.uid, fallback: M?.profile || {}, openDialog, esc, toast,
+      saved: (c) => { if (M) Object.assign(M.profile, c); render(); } })).catch(() => toast("Settings could not load"));
+  };
   $("acout").onclick = () => { dlg.close(); clearHandoff(); signOut(auth); };
   dlg.showModal();
 }
 
-let lastScreen = "";
+let lastScreen = "", chatReady = null;
 
 // Flip only the card, so the rest of the page is not redrawn.
 function flipCard() {
@@ -558,6 +564,14 @@ function render() {
 
   const v = $("view");
   if (!M) return;
+  // My Chat has its own box that is never redrawn by live sync, so it keeps its place.
+  const inChat = tab === "chat";
+  v.hidden = $("banner").hidden = inChat;
+  $("chatview").hidden = !inChat;
+  if (inChat) {
+    chatReady ||= import("./chat.js").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
+    return;
+  }
   // Play the entry animation only when a different screen opens, not on every redraw.
   const screen = [tab, ln.sid, ln.tid, ln.mode, !!ln.result].join("|");
   v.classList.toggle("enter", screen !== lastScreen);
@@ -669,7 +683,7 @@ function organise() {
   return head("Organise", "Your notes, goals, tasks and habits, in sync with the app.") +
     `<div class="tiles">${tile("notes", `${M.notes.length} saved`, "Notes", "notes")}${tile("goals", `${M.goals.filter((g) => g.status !== "Completed").length} active`, "Goals", "goals")}` +
     `${tile("tasks", `${M.tasks.filter((t) => !t.completed).length} pending`, "Tasks", "tasks")}${tile("habits", `${done} of ${M.habits.length} done`, "Habits", "habits")}` +
-    `${tile("report", "Weekly &amp; monthly", "Report", "report")}<a class="tile" href="chat.html" style="text-decoration:none;color:inherit"><b>My Chat</b><br><span>Read your backup</span></a></div>`;
+    `${tile("report", "Weekly &amp; monthly", "Report", "report")}<a class="tile" href="#chat" style="text-decoration:none;color:inherit"><b>My Chat</b><br><span>Read your backup</span></a></div>`;
 }
 
 function notes() {

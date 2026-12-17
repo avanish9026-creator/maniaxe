@@ -1,7 +1,7 @@
 // Reads Trakey My Chat backups. Same formats as TrakeyChatStore.kt. Everything stays in the browser.
 const C = globalThis.crypto.subtle, text = new TextDecoder();
 const unb64 = (s) => Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0));
-const aes = (raw) => C.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+const aes = (raw) => C.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
 // sealed = 12-byte IV + ciphertext
 export const unseal = async (key, data) => new Uint8Array(await C.decrypt({ name: "AES-GCM", iv: data.subarray(0, 12) }, key, data.subarray(12)));
 
@@ -10,6 +10,12 @@ export async function openKeyBlob(blob, password) {
   const base = await C.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
   const pk = await C.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: unb64(o.s), iterations: o.i }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   return aes(await unseal(pk, unb64(o.k))); // throws on a wrong password
+}
+
+export async function sealLine(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await C.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return btoa(String.fromCharCode(...iv, ...ct));
 }
 
 // chat_index.bin = one base64 sealed JSON message per line; the newest "u" of an id wins
