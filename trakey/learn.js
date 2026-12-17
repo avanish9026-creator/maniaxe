@@ -13,8 +13,13 @@ import { LEARN_SPECS } from "./learn-data.js";
 export const NOTES_ID = "notes";
 export const SUBJECT_ORDER = ["maths", "english", "gk", "science", "reasoning", "computer"];
 export const SUBJECT_META = {
-  maths: ["Maths", "🧮"], english: ["English", "📖"], gk: ["GK", "🌍"], science: ["Science", "🔬"],
-  reasoning: ["Reasoning", "🧠"], computer: ["Computer", "💻"], notes: ["My notes", "📝"],
+  maths: ["Maths", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.500" width="16" height="17" rx="3"/><path d="M8 8h3M9.500 6.500v3M13.500 8h3M8 13h3M13.500 13h3M13.500 16.500h3M8 16.500h3"/></svg>'],
+  english: ["English", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-8-1.500v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13C17 4 14 4.500 12 6z"/><path d="M12 6v13"/></svg>'],
+  gk: ["GK", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.500 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.500-3.500-8.500s1-6 3.500-8.500z"/></svg>'],
+  science: ["Science", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.500h6M10 3.500v6L4.500 18.500A2 2 0 0 0 6.200 21.500h11.600a2 2 0 0 0 1.700-3L14 9.500v-6"/><path d="M7.500 15h9"/></svg>'],
+  reasoning: ["Reasoning", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2V16h5v-.1c0-.8.400-1.500 1-2A6 6 0 0 0 12 3z"/></svg>'],
+  computer: ["Computer", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.500" width="18" height="12" rx="2.500"/><path d="M8 20h8M12 16.500V20"/></svg>'],
+  notes: ["My notes", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>'],
 };
 
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
@@ -198,11 +203,11 @@ export function learnHTML(ctx) {
   // ---- subject ----
   if (subject) {
     return `<button class="chip" data-ln="home">← Learn</button>` +
-      head(`${esc(subject.icon)} ${esc(subject.title)}`, `${subject.topics.length} topics`,
+      head(esc(subject.title), `${subject.topics.length} topics`,
         `<div class="btnrow" style="margin:0"><button class="mini" data-ln="scan">✦ Scan with AI</button><button class="mini" data-ln="newtopic">+ New topic</button><button class="btn" data-ln="add">+ Add card</button></div>`) +
       (subject.topics.length === 0
         ? `<div class="empty">Nothing here yet.<br><br><button class="btn" data-ln="add">+ Add your first card</button></div>`
-        : `<div class="list">${subject.topics.map((t) => progressRow(`data-ln="open" data-sid="${esc(subject.id)}" data-tid="${esc(t.id)}"`, esc(subject.icon), esc(t.title), esc(t.hint), t.items.filter((i) => learned.has(i.id)).length, t.items.length)).join("")}</div>`);
+        : `<div class="list">${subject.topics.map((t) => progressRow(`data-ln="open" data-sid="${esc(subject.id)}" data-tid="${esc(t.id)}"`, subject.icon, esc(t.title), esc(t.hint), t.items.filter((i) => learned.has(i.id)).length, t.items.length)).join("")}</div>`);
   }
 
   // ---- home ----
@@ -215,7 +220,7 @@ export function learnHTML(ctx) {
     `<div class="card" style="padding:22px;margin-bottom:14px"><div class="m">Learned</div><div style="font-size:52px;font-weight:800;line-height:1.1">${pctOf(got, total)}%</div>
       <div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${stat(got, "Cards learned")}${stat(sessions.length, "Practice")}${stat(pctOf(right, answered) + "%", "Accuracy")}</div>
       <div class="m" style="margin-top:10px">Learned marks and practice scores come from your phone's last backup.</div></div>
-    <div class="list">${subjects.map((s) => progressRow(`data-ln="open" data-sid="${esc(s.id)}"`, esc(s.icon), esc(s.title), `${s.topics.length} topics`,
+    <div class="list">${subjects.map((s) => progressRow(`data-ln="open" data-sid="${esc(s.id)}"`, s.icon, esc(s.title), `${s.topics.length} topics`,
       s.topics.reduce((n, t) => n + t.items.filter((i) => learned.has(i.id)).length, 0), s.topics.reduce((n, t) => n + t.items.length, 0))).join("")}</div>`;
 }
 

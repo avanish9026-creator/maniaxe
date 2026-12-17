@@ -5,57 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="description" content="Trakey Feature Guide: gestures, shortcuts and features that are easy to miss, such as Quick access, home screen shortcuts, Quick 5 and the Learn question card.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0A0C10">
 <title>Feature Guide | Trakey</title>
 <style>
 :root {
   color-scheme: light dark;
-  --bg:#ffffff; --card:#f5f7fa; --text:#14181f;
-  --muted:#566071; --accent:#1f6feb; --line:#e1e5eb;
+  --bg:#F6F9FC; --card:#ffffff; --text:#17232D; --muted:#5A6976; --accent:#1689D8; --line:#D6E2EC;
 }
 @media(prefers-color-scheme:dark) {
-  :root {
-    --bg:#0d1117; --card:#151b23; --text:#e6edf3;
-    --muted:#9aa7b6; --accent:#58a6ff; --line:#262e38;
-  }
+  :root { --bg:#0A0C10; --card:#14171C; --text:#EAF4FF; --muted:#9FB3C3; --accent:#5CB8FF; --line:#23282F; }
 }
 * { box-sizing:border-box; }
-html { scroll-padding-top:16px; }
-body {
-  margin:0; background:var(--bg); color:var(--text);
-  font:16px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-main { max-width:820px; margin:auto; padding:32px 20px 64px; }
-h1 { font-size:2rem; line-height:1.25; margin:0 0 8px; }
-h2 { font-size:1.15rem; color:var(--accent); margin:32px 0 8px; }
+html { scroll-padding-top:16px; scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:820px; margin:auto; padding:32px 20px 72px; }
+h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; letter-spacing:-.4px; }
+h2 { font-size:1.3rem; color:var(--text); margin:38px 0 10px; letter-spacing:-.2px; }
 h3 { font-size:1rem; margin:20px 0 6px; }
 p,li { color:var(--muted); }
 p { margin:0 0 14px; }
-ul { padding-left:24px; }
-li { margin-bottom:5px; }
+ul { padding-left:22px; }
+li { margin-bottom:6px; }
 strong { color:var(--text); }
 a { color:var(--accent); overflow-wrap:anywhere; }
 .meta { color:var(--muted); font-size:.9rem; }
-nav {
-  margin:18px 0; padding:14px 16px; background:var(--card);
-  border:1px solid var(--line); border-radius:12px;
-}
-.card {
-  margin:0 0 14px; padding:16px 18px; background:var(--card);
-  border:1px solid var(--line); border-radius:12px;
-}
+nav { margin:20px 0; padding:16px 20px; background:var(--card); border:1px solid var(--line); border-radius:24px; }
+.card { margin:0 0 14px; padding:18px 20px; background:var(--card); border:1px solid var(--line); border-radius:24px; }
 .card h3 { margin:0 0 6px; color:var(--text); }
 .card p:last-child, .card ul:last-child { margin-bottom:0; }
-.tag {
-  display:inline-block; margin-left:6px; padding:0 8px; font-size:.72rem; font-weight:600;
-  border:1px solid var(--line); border-radius:999px; color:var(--accent); vertical-align:middle;
-}
+.tag { display:inline-block; margin-left:6px; padding:0 10px; font-size:.72rem; font-weight:600; border:1px solid var(--line); border-radius:999px; color:var(--accent); vertical-align:middle; }
 .toc { columns:2; column-gap:24px; padding-left:20px; }
 @media(max-width:560px) { .toc { columns:1; } }
-footer {
-  margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
-  color:var(--muted); font-size:.85rem;
-}
+footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -238,9 +219,9 @@ In <strong>My Chat</strong>, swipe a message to the right to <strong>reply</stro
 <ul>
 <li><strong>Goals</strong> with milestones, deadlines and progress.</li>
 <li><strong>Notes</strong> with folders, pinning, links that open on tap, numbered lists that continue, greeting cards, and share as PDF, image or WhatsApp. The note toolbar also has Calc and Translate.</li>
-<li><strong>Tasks</strong>: type a sentence such as “Pay rent tomorrow !high” and Trakey fills the date and priority. Tasks open in a details sheet. Steps inside a task and repeating tasks are Pro.</li>
+<li><strong>Tasks</strong>: type a sentence such as “Pay rent tomorrow !high” and Trakey fills the date and priority. Tasks open in a details sheet. Tasks can have steps and can repeat.</li>
 <li><strong>Habits</strong> with daily, weekly or monthly streaks.</li>
-<li><strong>Calendar</strong> with events and countdowns (repeating events are Pro).</li>
+<li><strong>Calendar</strong> with events and countdowns.</li>
 <li><strong>Alerts</strong>: choose <em>Alert</em> (rings like an alarm) or <em>Notify</em> (notification only), with several ring sounds, vibrate or silent. Allow exact timing in Android settings so alerts fire on the minute.</li>
 <li><strong>Checklist</strong> for shopping and packing, and <strong>Expenses</strong> with monthly reports and CSV or PDF export.</li>
 </ul>
@@ -283,7 +264,7 @@ In <strong>My Chat</strong>, swipe a message to the right to <strong>reply</stro
 <li>Timed <strong>Practice</strong> and <strong>Exam</strong> runs from your own question folders or the built-in sets.</li>
 <li><strong>Questions</strong>: create folders, add questions and import them from TXT or PDF files that include the answers. Questions without an answer cannot be used.</li>
 <li>History, analytics, a daily practice reminder (the bell in the header) and, on results, <strong>Plan revision</strong>, Save to Notes and Translate.</li>
-<li>Spaced review and the Mistakes notebook are Pro.</li>
+<li>Spaced review and the Mistakes notebook.</li>
 </ul>
 </section>
 
@@ -327,13 +308,6 @@ Chat, ask about photos and get help with planning, learning and writing. It work
 <li><strong>Friends</strong>: choose a username, add friends and challenge them. <strong>Share my stats</strong> is off by default.</li>
 <li><strong>About</strong>: version, updates, Privacy Policy, Terms and Conditions, rating and feedback.</li>
 </ul>
-</section>
-
-<section>
-<h2>Trakey Pro</h2>
-<p>
-Trakey Pro is optional. Free accounts have daily limits on Scan with AI, AI import and AI actions, a starter question library, and some locked features. See <strong>Free vs Pro</strong> in the App for the current list. Payment and ad details are in the <a href="https://maniaxe.in/trakey/privacy-policy.html">Privacy Policy</a> and <a href="https://maniaxe.in/trakey/terms.html">Terms</a>.
-</p>
 </section>
 
 <section>

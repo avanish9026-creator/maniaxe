@@ -135,7 +135,7 @@ export function setupHTML(ex, folders, esc) {
       ? `<div style="margin-top:10px">${ids.map((id) => `<button class="chip ${cur.includes(id) ? "on" : ""}" data-ex="topic" data-id="${esc(f.id)}" data-topic="${esc(id)}">${esc(id === "" ? "General" : f.topics.find((t) => t.id === id)?.title || "Topic")}</button>`).join("")}</div>` : "";
     return `<div class="card exfolder ${on ? "on" : ""} ${n === 0 ? "off" : ""}" data-ex="folder" data-id="${esc(f.id)}" role="button" tabindex="0" aria-pressed="${on}">
       <div class="row">
-      <button type="button" class="exck ${on ? "on" : ""}" data-ex="folder" data-id="${esc(f.id)}">${on ? "✓" : "📁"}</button>
+      <button type="button" class="exck ${on ? "on" : ""}" data-ex="folder" data-id="${esc(f.id)}">${on ? "✓" : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>'}</button>
       <div class="grow"><div class="t">${esc(f.title)}</div><div class="m">${n} usable question${n === 1 ? "" : "s"}${n === 0 ? " · not exam-ready yet" : ""}</div></div>
       <b style="color:${on ? "var(--blue)" : "var(--sub)"}">${count}</b>
       ${on && f.topics.length ? `<button type="button" class="mini" data-ex="topics" data-id="${esc(f.id)}">Topics</button>` : ""}</div>${topics}</div>`;
