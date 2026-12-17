@@ -416,9 +416,9 @@ document.addEventListener("input", (e) => {
   if (t.dataset && t.dataset.exn) { ex[t.dataset.exn] = Math.floor(Number(t.value)) || 0; updateStartLabel(); }
 });
 
-function openDialog(title, body, onSave) {
+function openDialog(title, body, onSave, okLabel = "Save") {
   const dlg = $("dlg"), f = $("dlgform");
-  f.innerHTML = `<h3>${title}</h3>${body}<div class="btnrow" style="justify-content:flex-end;margin-top:18px"><button type="button" class="mini" id="dlgcancel">Cancel</button><button type="submit" class="btn" style="min-height:46px">Save</button></div>`;
+  f.innerHTML = `<h3>${title}</h3>${body}<div class="btnrow" style="justify-content:flex-end;margin-top:18px"><button type="button" class="mini" id="dlgcancel">Cancel</button><button type="submit" class="btn" style="min-height:46px">${okLabel}</button></div>`;
   $("dlgcancel").onclick = () => dlg.close();
   f.onsubmit = (e) => { e.preventDefault(); if (onSave(new FormData(f)) === false) return; dlg.close(); };
   dlg.showModal();
@@ -505,12 +505,25 @@ function accountDialog() {
     <label>Appearance</label>
     <div class="seg">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${cur === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
     <div class="btnrow" style="justify-content:space-between;margin-top:22px"><button type="button" class="mini danger" id="acout">${ICON.logout}Sign out</button><button type="button" class="btn" id="acclose" style="min-height:44px">Done</button></div>
-    <p class="m" style="margin:18px 0 0"><a href="../app.html">Trakey app &amp; downloads</a> &middot; <a href="features.html">What Trakey can do</a></p>`;
+    <p class="m" style="margin:18px 0 0"><a href="chat.html">My Chat</a> &middot; <a href="../app.html">Trakey app &amp; downloads</a> &middot; <a href="features.html">What Trakey can do</a></p>`;
   f.onsubmit = (e) => e.preventDefault();
   f.onchange = (e) => { if (e.target.name === "theme") { themeSet(e.target.value); render(); } };
   $("acclose").onclick = () => dlg.close();
   $("acout").onclick = () => { dlg.close(); clearHandoff(); signOut(auth); };
   dlg.showModal();
+}
+
+let lastScreen = "";
+
+// Flip only the card, so the rest of the page is not redrawn.
+function flipCard() {
+  ln.flipped = !ln.flipped;
+  const card = $("view").querySelector(".flash"), t = document.createElement("template");
+  t.innerHTML = learnPage();
+  const next = t.content.querySelector(".flash");
+  if (!card || !next) return render();
+  card.className = next.className;
+  card.innerHTML = next.innerHTML;
 }
 
 function render() {
@@ -545,6 +558,10 @@ function render() {
 
   const v = $("view");
   if (!M) return;
+  // Play the entry animation only when a different screen opens, not on every redraw.
+  const screen = [tab, ln.sid, ln.tid, ln.mode, !!ln.result].join("|");
+  v.classList.toggle("enter", screen !== lastScreen);
+  lastScreen = screen;
   v.innerHTML = ({ overview, organise, notes, tasks, goals, habits, learn: learnPage, challenges, questions, exam: examView, games, report: reportView }[tab] || overview)();
   wire();
 }
@@ -743,7 +760,7 @@ function practiceDialog(topic) {
   const choices = [10, 20, 50].filter((n) => n < total).concat(total);
   openDialog("Practice · " + esc(topic.title), `<label>How many questions?</label>
     <div class="seg">${choices.map((n, i) => `<label><input type="radio" name="count" value="${n}" ${i === 0 ? "checked" : ""}><span>${n === total && choices.length > 1 ? "All " + n : n}</span></label>`).join("")}</div>`,
-  (fd) => { const n = Number(fd.get("count")) || total; setTimeout(() => startLearnPractice(topic, n), 0); });
+  (fd) => { const n = Number(fd.get("count")) || total; setTimeout(() => startLearnPractice(topic, n), 0); }, "Start");
 }
 
 document.addEventListener("click", (e) => {
@@ -761,7 +778,7 @@ document.addEventListener("click", (e) => {
     if (t) ln.mode = t.listView ? 1 : 0;
   }
   else if (act === "mode") { ln.mode = Number(b.dataset.mode); ln.idx = 0; ln.flipped = false; }
-  else if (act === "flip") ln.flipped = !ln.flipped;
+  else if (act === "flip") return flipCard();
   else if (act === "next") { ln.idx++; ln.flipped = false; }
   else if (act === "prev") { ln.idx = Math.max(0, ln.idx - 1); ln.flipped = false; }
   else if (act === "shuffle" && topic) { ln.order = L.shuffle(topic.items.map((_, i) => i)); ln.idx = 0; ln.flipped = false; }
@@ -777,7 +794,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (tab !== "learn" || !M || !L || ln.mode !== 0 || !ln.tid || document.querySelector("dialog[open]") || !$("runner").classList.contains("hide")) return;
   if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
-  if (e.key === " ") { e.preventDefault(); ln.flipped = !ln.flipped; render(); }
+  if (e.key === " ") { e.preventDefault(); flipCard(); }
   else if (e.key === "ArrowRight") { ln.idx++; ln.flipped = false; render(); }
   else if (e.key === "ArrowLeft") { ln.idx = Math.max(0, ln.idx - 1); ln.flipped = false; render(); }
 });

@@ -280,6 +280,7 @@ dialog form:has(input[name=qtype][value=MCQ]:checked) .qtf { display: none; }
 .deckbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .flash { width: 100%; min-height: 280px; border-radius: 30px; border: 1px solid var(--line); background: var(--card); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 30px; text-align: center; cursor: pointer; font: inherit; box-shadow: var(--shadow); }
 .flash:hover { border-color: var(--blue); }
+button.flash:active:not(:disabled) { transform: none; }
 .ffront { font-size: 28px; font-weight: 750; overflow-wrap: anywhere; }
 .fback { font-size: 21px; color: var(--blue-ink); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fhint { font-size: 13px; color: var(--sub); }
@@ -333,7 +334,7 @@ a.btn.scgo { box-sizing: border-box; }
 /* ---------- Print + motion ---------- */
 @media print { #side, #bar, .banner, .btnrow, .chip, .top .chip, #runner, .fab, .topbar .actions { display: none !important; } #app { display: block; } main { padding: 0; max-width: none; } body { background: #fff; color: #000; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
-#view > * { animation: rise .26s ease-out backwards; }
+#view.enter > * { animation: rise .26s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* Login preview: a small replica of the app's Home */
