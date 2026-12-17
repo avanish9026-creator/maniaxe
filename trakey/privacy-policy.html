@@ -91,10 +91,10 @@ This policy explains what information the App handles, why, where it goes, how l
 <h2>2. Summary in plain words</h2>
 <ul>
 <li>Most of what you create stays on your device.</li>
-<li>Signing in with Google is optional. It is needed only for cloud backup, restore, Friends, feedback and Trakey Pro.</li>
+<li>Signing in with Google is optional. It is needed only for cloud backup, restore, Friends and feedback.</li>
 <li>We do not sell your personal information.</li>
-<li>Trakey does not show banner or pop-up ads.</li>
-<li>Some features send data to third-party services (Google Firebase, Cloudflare, Groq, Google Gemini, Google AdMob, Web3Forms, Microsoft Clarity, a payment provider when you pay, and public rate or update servers). Section 7 lists exactly which.</li>
+<li>Trakey is free to use, with no paid plans, and does not show ads. My Chat is encrypted on your phone and in your own Google Drive backup (section 22).</li>
+<li>Some features send data to third-party services (Google Firebase, Cloudflare, Groq, Google Gemini, Google AdMob, Web3Forms, Microsoft Clarity, and public rate or update servers). Section 7 lists exactly which.</li>
 <li>You can clear your local data and delete your cloud backup from the App at any time.</li>
 <li>The App is not meant for children under 13.</li>
 <li>A <a href="https://maniaxe.in/trakey/features.html">feature guide</a> explains gestures and features that are easy to miss (section 23).</li>
@@ -120,6 +120,7 @@ These items are created by you and stored in the App’s private storage on your
 <li>App settings such as theme, language, text size, notification choices, the default settings for new alerts, your Quick access tools, Trakey AI settings and your own Gemini API key, if you enter one.</li>
 <li>Your region: Trakey checks, on your device, the SIM and network country, the phone’s region setting or its time zone, to decide, for example, which question sets to show and whether reminders are written in Hinglish. This needs no permission and is not sent anywhere.</li>
 <li>App lock settings, if you turn on App lock (see section 11).</li>
+<li>My Chat: the messages, photos, videos and files you add to your private chat, kept encrypted (section 22).</li>
 </ul>
 <p>
 You can use these features without creating an account.
@@ -129,7 +130,7 @@ You can use these features without creating an account.
 <section>
 <h2>4. Information from your Google account</h2>
 <p>
-If you choose Continue with Google, Trakey receives your name, email address, a unique account ID and a link to your profile photo through Firebase Authentication, a service of Google. We use them to show your profile, to identify your backup, to keep your account index entry (section 5), to let you send feedback and to link Trakey Pro to your account. We do not receive your Google password.
+If you choose Continue with Google, Trakey receives your name, email address, a unique account ID and a link to your profile photo through Firebase Authentication, a service of Google. We use them to show your profile, to identify your backup, to keep your account index entry (section 5), to let you send feedback. We do not receive your Google password.
 </p>
 </section>
 
@@ -139,7 +140,7 @@ If you choose Continue with Google, Trakey receives your name, email address, a 
 If you are signed in, Trakey can back up your data to your account automatically once a day after 12 AM (phone time), and you can use Back up now at any time. Restores happen only when you choose Restore or accept the restore offer after signing in.
 </p>
 <p>
-A backup can include your profile details (name, email, bio and location if you filled them in), notes, goals, habits, tasks, calendar, checklists, expenses, Learn and Challenge content and statistics, game statistics, settings and your Gemini API key. It never includes your profile photo, music, recordings or temporary history (calculator, currency and focus history). It does not include your App lock PIN or settings.
+A backup can include your profile details (name, email, and location), notes, goals, habits, tasks, calendar, checklists, expenses, Learn and Challenge content and statistics, game statistics, settings and your Gemini API key. It never includes your profile photo, music, recordings or temporary history (calculator, currency and focus history). It does not include your App lock PIN or settings.
 </p>
 <p>
 If you allow it, backups are stored in your own Google Drive, in a hidden folder that only Trakey can open and that uses your Drive storage (Trakey requests only the Google Drive app-data permission and cannot see your other Drive files). Your most important data (profile, settings, notes, goals, tasks, habits, calendar, alerts and achievements) and a small backup information record are always stored in Google Firebase (Cloud Firestore) under your account ID, compressed, so they can be restored even without Google Drive. Google protects data in transit and at rest. The App does not add a separate encryption layer of its own, so do not store anything in Trakey that you would not want held in a cloud database.
@@ -148,10 +149,13 @@ If you allow it, backups are stored in your own Google Drive, in a hidden folder
 While you are signed in, your notes, goals, tasks, habits, calendar events, alerts, question folders and the Learn cards you add are also kept in sync across your devices (and, for some of them, with Trakey Web at <a href="https://maniaxe.in/trakey">maniaxe.in/trakey</a>), so an edit made on one device appears on the others. This happens continuously, not only when you back up. You can turn it off in Account, Backup &amp; data.
 </p>
 <p>
-When you back up, the App also saves an account entry in our admin database: your account ID, name, email, bio, location, the date you joined, when you were last active and your app version. We use it to run the service, answer support requests and understand how many people use the App. Access is limited to the Trakey team. Your rating and feedback status is saved to your account automatically.
+When you back up, the App also saves an account entry in our admin database: your account ID, name, email, your approximate location (city, state and country, found from your internet connection by Trakey’s own server, with no GPS and no location permission; you can change it in Settings &gt; Account), the date you joined, when you were last active and your app version. We use it to run the service, answer support requests and understand how many people use the App. Access is limited to the Trakey team. Your rating and feedback status is saved to your account automatically.
 </p>
 <p>
 Separately from Trakey’s own backup, Android’s device backup (Google backup and device-to-device transfer) may copy some of the App’s data. Trakey excludes the App lock PIN, recordings and some temporary data from it.
+</p>
+<p>
+My Chat is different: your messages, photos and files stay on your phone, encrypted, and are never sent to Firebase or to Trakey servers. If you choose to back up My Chat, it is encrypted with a key that only your backup password can open and saved only in the hidden Trakey folder of your own Google Drive, using your Drive storage. Trakey cannot read it and cannot recover a forgotten backup password.
 </p>
 </section>
 
@@ -183,15 +187,14 @@ AI output can be wrong, incomplete or out of date. See the Terms and Conditions.
 To work, the App connects to the services below. Each service receives at least your IP address and technical request data, as with any internet request.
 </p>
 <ul>
-<li>Google Firebase Authentication, Cloud Firestore and Cloud Messaging: sign-in, backup, sync, Friends, Trakey Pro records, announcements and update notes, and push notifications.</li>
+<li>Google Firebase Authentication, Cloud Firestore and Cloud Messaging: sign-in, backup, sync, Friends, announcements and update notes, and push notifications.</li>
 <li>Google Drive (app-data folder): backups, only if you allow it (section 5).</li>
-<li>Cloudflare (Workers and D1 database): runs Trakey’s AI server, which checks your sign-in token, applies daily limits and forwards AI requests (section 6), and the payment server used when you pay through a payment provider (section 22).</li>
+<li>Cloudflare (Workers and D1 database): runs Trakey’s AI server, which checks your sign-in token, applies daily limits and forwards AI requests (section 6).</li>
 <li>Groq: writes the answers for most Trakey AI, alert and task, and translation text requests (section 6).</li>
 <li>Google Gemini API: photos, documents, Learn scan, Scan (Extract text with AI and Summary), question import and backup for the services above (section 6).</li>
 <li>Google ML Kit text recognition: runs on your device to read text from photos when you choose Extract text &gt; On phone. Your photos are not sent anywhere for this.</li>
 <li>Google speech recognition and text-to-speech: voice features.</li>
-<li>Google AdMob: its software library is part of the App. It may be contacted when you reach a free daily limit (section 22).</li>
-<li>PayU: a payment gateway that may be offered when you buy Trakey Pro (section 22).</li>
+<li>Google AdMob and PayU: their software libraries from an earlier version are still included in the App package. Trakey shows no ads and takes no payments. A library that is present may still process technical data such as device identifiers under its provider’s own policy.</li>
 <li>Web3Forms (api.web3forms.com): delivers your feedback and support messages to us by email.</li>
 <li>Microsoft Clarity: we use it for app growth, to understand how the App is used, such as which screens are opened and where people tap.</li>
 <li>Currency rate providers (Frankfurter, the jsDelivr-hosted currency API and open.er-api.com): the App requests public exchange rates for the currency codes you view. No personal data is sent beyond what is needed to make the request.</li>
@@ -225,6 +228,8 @@ Each permission is optional, is used only for the feature named, and can be chan
 <li>Internet and network state: features in section 7.</li>
 <li>Biometrics (optional): to unlock App lock with your fingerprint or face. The App never receives or stores your fingerprint or face data. Your device handles it and only tells the App whether the check passed.</li>
 <li>Floating timer (picture-in-picture), Home screen shortcuts and the Today widget use standard Android features and need no extra permission. The widget shows your upcoming alerts and tasks on your home screen, and is drawn on your device.</li>
+<li>Photos and files: to add them to My Chat.</li>
+<li>Storage (Android 8 and 9 only): to save a photo or file from My Chat to your Gallery or Downloads. Android 10 and later need no permission for this.</li>
 </ul>
 <p>
 Trakey does not request your contacts, SMS, call log or precise location.
@@ -267,7 +272,7 @@ We use reasonable technical and organisational measures: data in the App’s pri
 <section>
 <h2>12. How we use information</h2>
 <p>
-We use information only to: provide and operate the features you use; back up, restore and sync your data; send reminders and notifications you asked for; verify payments and manage Trakey Pro access; respond to your messages; keep the App secure, prevent abuse and fix bugs; improve the App; and comply with law. We do not use your notes, goals, tasks, recordings or other content for advertising, profiling or to train our own models. We do not make decisions about you by automated means that have legal or similarly significant effects.
+We use information only to: provide and operate the features you use; back up, restore and sync your data; send reminders and notifications you asked for; respond to your messages; keep the App secure, prevent abuse and fix bugs; improve the App; and comply with law. We do not use your notes, goals, tasks, recordings or other content for advertising, profiling or to train our own models. We do not make decisions about you by automated means that have legal or similarly significant effects.
 </p>
 </section>
 
@@ -299,12 +304,15 @@ Google and other providers may process data in countries other than yours, inclu
 <li>Photos and PDFs shared to Trakey are copied to the App’s cache and removed automatically after about a day. Files you save yourself, such as a PDF in Downloads, stay until you delete them.</li>
 <li>Cloud backups stay until you delete them from the App or ask us to.</li>
 <li>Delete all data in Account &gt; Backup &amp; data removes your cloud backup, the synced copies of notes, goals, tasks, questions and Learn cards, your rating status and your account entry, and clears local data on the device. Feedback and support messages you already sent stay in our records until you ask us to delete them.</li>
-<li>Payment records (section 22) may be kept for as long as needed for accounting, tax, fraud-prevention and dispute purposes, even after you delete your other data.</li>
+<li>If you made or submitted a payment for Trakey Pro in an earlier version, those payment records may be kept for as long as needed for accounting, tax, fraud-prevention and dispute purposes, even after you delete your other data.</li>
 <li>Signing out removes the signed-in account’s data from the device and keeps your cloud backup for your next sign-in.</li>
 <li>Feedback and support emails are kept as long as needed to help you and improve the App.</li>
 <li>Analytics, advertising and provider logs are kept under the relevant provider’s own settings and retention policy.</li>
 <li>To ask for deletion of anything else we hold about you, email <a href="mailto:support.trakey@gmail.com">support.trakey@gmail.com</a> from the address linked to your account. We will act on verified requests within a reasonable time and in any case within the time the law requires. Some records may be kept where the law requires or for legitimate security reasons.</li>
 </ul>
+<p>
+My Chat stays on your device until you delete a message, clear local data, use Delete all data or uninstall the App. Delete all data also deletes your My Chat backup from your Google Drive.
+</p>
 </section>
 
 <section>
@@ -350,23 +358,23 @@ Friends is optional and needs a Google sign-in.
 </section>
 
 <section>
-<h2>22. Trakey Pro, payments and advertising software</h2>
+<h2>22. My Chat</h2>
 <p>
-<strong>Trakey Pro.</strong> Trakey Pro is optional. Your Pro status (free trial, free month, plan and expiry date) is stored in Google Cloud Firestore under your account ID, so that a trial cannot be repeated by reinstalling the App and so that Pro follows your account. Free accounts have daily limits on some AI features; the Free vs Pro screen in the App shows the current limits.
-</p>
-<p>
-<strong>Paying for Pro.</strong> Depending on your region and the App version, you can pay by UPI (QR code or UPI ID) or through a payment gateway such as PayU.
+My Chat is a private space where you message yourself. It is built to keep your content on your phone and unreadable to everyone else, including us.
 </p>
 <ul>
-<li>UPI: after you pay in your own payment app, you enter the UTR (transaction reference) and may attach a screenshot of the payment. We store your account ID, name, email, plan, amount, UTR, screenshot, status, time and app version so that we can verify the payment and activate Pro. A screenshot may show details from your payment app, so crop or hide anything you do not want us to see. A UTR can be used for one order only.</li>
-<li>Payment gateway: the payment page is provided by PayU. Trakey’s payment server (on Cloudflare) prepares the signed payment request and checks the result with PayU, then records the order and your Pro access. PayU collects and processes your payment details under its own terms and privacy policy. Trakey does not receive or store your card number, UPI PIN, bank password or OTP.</li>
+<li>What it holds: the text messages, photos, videos, PDFs and other files you add (up to 100 MB per file), plus replies, pins, #tags and any message you choose to hide. Things you save to My Chat from other parts of Trakey (Notes, Scan, Recorder, Calculators, Translator, Trakey AI) or share to it from another app are kept the same way.</li>
+<li>Encrypted on your phone: every message and file is encrypted (AES-256) before it is saved in the App's private storage. The key is protected by the Android Keystore. My Chat is never sent to Firebase, Cloud Firestore or Trakey servers, and we cannot see it.</li>
+<li>Encrypted backup (optional): if you choose Backup, My Chat is encrypted with a key that only your backup password can open, and is saved only in the hidden Trakey folder of your own Google Drive, using your Drive storage. What reaches Google Drive is unreadable, so neither Trakey nor Google can read your chat, and neither can anyone else who gets hold of that backup without your password. Your Google sign-in is used only to reach your Drive. We cannot recover your backup password. If you forget it, the backup cannot be opened. Choose a strong password.</li>
+<li>Photo quality: with Standard quality (the default), a large photo is saved as a high quality JPEG of up to 2560 pixels on its longer side, and details stored inside the picture, such as its location, are not kept. Smaller photos are kept as they are. Original quality, and anything you add as a file, is kept exactly as it is. You can change this in My Chat, Settings.</li>
+<li>Saving and sharing out of My Chat: when you tap Save, a readable copy is written to your Gallery (Pictures/Trakey) or Downloads (Trakey folder). That copy is outside My Chat and is no longer encrypted by Trakey. When you share a message or file to another app, a temporary readable copy is placed in the App's private cache for that app to open, and the App clears these copies automatically.</li>
+<li>Hidden messages: a message you hide leaves the chat completely, including search, pins and tags. It is found again under the three dots, Hidden messages, which asks for your fingerprint or face if App lock with biometrics is on. Unhiding puts it back in the same place. This only controls what is shown on your screen. A hidden message is stored and backed up encrypted, the same as every other message.</li>
+<li>Lock My Chat: if App lock is on, you can ask for your PIN or fingerprint every time My Chat is opened. While it is open it is hidden from screenshots and from the recent apps view.</li>
+<li>Export: Export chat saves a zip file, with text only or with your media, in Downloads/Trakey. The zip is not encrypted, so keep it safe.</li>
+<li>Look and wallpaper: your choices in My Chat, Settings (brightness, text size, wallpaper colour or pattern, message box colour, photo quality and newest on top) are saved on your device. If you pick your own picture as wallpaper, it is shrunk to stay under 1 MB and stored encrypted. When you back up, these choices and the wallpaper picture are added to the same encrypted backup in your own Google Drive, so they return when you restore.</li>
+<li>Deleting: deleting a message removes it from My Chat, with a short Undo. Clear local data, Delete all data and uninstalling the App remove My Chat from your phone. Delete all data also removes your My Chat backup from your Google Drive. Otherwise a backup stays in your Drive until you delete it.</li>
+<li>Our promise: Trakey does not read, scan, analyse, sell or share your chat, and does not use it for advertising or to train any model.</li>
 </ul>
-<p>
-Never send us a UPI PIN, card details, password or OTP. Payment records are kept as described in section 16.
-</p>
-<p>
-<strong>Advertising software.</strong> The App contains Google AdMob software. Trakey does not currently run advertising, but when you reach a free daily limit the App may contact Google AdMob, which may process your IP address, device and advertising identifiers and diagnostics under Google’s own policies. You can reset or limit your advertising ID in your Android settings. We do not send your notes, goals, tasks, recordings or other content to AdMob. If rewarded ads are offered in a future version, this policy will be updated first.
-</p>
 </section>
 
 <section>
