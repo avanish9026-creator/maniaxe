@@ -669,7 +669,7 @@ function organise() {
   return head("Organise", "Your notes, goals, tasks and habits, in sync with the app.") +
     `<div class="tiles">${tile("notes", `${M.notes.length} saved`, "Notes", "notes")}${tile("goals", `${M.goals.filter((g) => g.status !== "Completed").length} active`, "Goals", "goals")}` +
     `${tile("tasks", `${M.tasks.filter((t) => !t.completed).length} pending`, "Tasks", "tasks")}${tile("habits", `${done} of ${M.habits.length} done`, "Habits", "habits")}` +
-    `${tile("report", "Weekly &amp; monthly", "Report", "report")}</div>`;
+    `${tile("report", "Weekly &amp; monthly", "Report", "report")}<a class="tile" href="chat.html" style="text-decoration:none;color:inherit"><b>My Chat</b><br><span>Read your backup</span></a></div>`;
 }
 
 function notes() {
