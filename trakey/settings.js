@@ -1,11 +1,10 @@
 // Profile and app settings. Edits the same small cloud record the phone syncs (users/{uid}/backup/sync_settings).
-import { getFirestore, doc, runTransaction, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, runTransaction, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const ACCENTS = ["Sky blue", "Mint", "Violet", "Pink", "Orange", "Yellow", "Coral", "Teal", "White", "Red", "Gold", "Indigo"];
 // [preference file, key, type, label, default, choices]
 const FIELDS = [
   ["trakey_profile", "name", "s", "Name", ""],
-  ["trakey_profile", "bio", "s", "Bio", ""],
   ["trakey_profile", "location", "s", "Location", ""],
   ["trakey_appearance", "theme", "s", "App theme", "Dark", ["Dark", "Light", "System"].map((v) => [v, v])],
   ["trakey_appearance", "accent", "i", "Accent colour", 0, ACCENTS.map((n, i) => [i, n])],
@@ -32,7 +31,7 @@ export async function openSettings({ app, uid, fallback, openDialog, esc, toast,
     return `<label>${label}</label><input type="text" name="${key}" maxlength="120" value="${esc(shown[i])}">`;
   }).join("");
 
-  openDialog("Profile and settings", `<label>Profile photo (camera or gallery)</label><div class="avatar" id="ppreview" style="width:72px;height:72px;margin:6px 0;font-size:28px">${esc((shown[0] || "T").trim().charAt(0).toUpperCase() || "T")}</div><input type="file" id="pfile" accept="image/*"><button type="button" class="mini" id="pcam">Take photo with camera</button><div id="pbox"></div>` + body, (form) => {
+  openDialog("Profile and settings", `<div class="avatar" style="width:72px;height:72px;margin:6px 0;font-size:28px">${esc((shown[0] || "T").trim().charAt(0).toUpperCase() || "T")}</div><p class="m">To add or change your profile picture, use the Trakey app on your phone. It shows here after the app backs it up.</p>` + body, (form) => {
     // only what was changed is written, so other settings stay as they are
     const changes = [];
     FIELDS.forEach(([file, key, type], i) => {
@@ -48,19 +47,16 @@ export async function openSettings({ app, uid, fallback, openDialog, esc, toast,
     }).then(() => { saved(Object.fromEntries(changes.map((c) => [c[1], c[3]]))); toast("Saved. Your phone will update."); })
       .catch((e) => { console.error(e); toast("Could not save settings"); });
   });
-  document.getElementById("pcam").onclick = () => camera(app, uid, toast);
-  document.getElementById("pfile").onchange = (e) => e.target.files[0] && savePhoto(app, uid, e.target.files[0])
-    .then(() => toast("Photo saved")).catch((err) => { console.error(err); toast("Could not save the photo"); });
 }
 
-// Profile photo: a small picture kept at users/{uid}/backup/profile_photo, shared with the app.
+// Profile photo: set on the phone (kept at users/{uid}/backup/profile_photo). The website only shows it.
 const photoRef = (app, uid) => doc(getFirestore(app), "users", uid, "backup", "profile_photo");
 function paint(data) {
   document.documentElement.style.setProperty("--photo", data ? `url("${data}")` : "none");
   document.documentElement.classList.toggle("has-photo", !!data);
 }
 let stopPhoto = null;
-// Live: a photo picked on the phone appears here without reloading, and the other way round.
+// Live: a photo picked on the phone appears here without reloading.
 export async function showPhoto(app, uid) {
   if (stopPhoto) { stopPhoto(); stopPhoto = null; }
   if (!uid) return paint("");
@@ -68,28 +64,4 @@ export async function showPhoto(app, uid) {
     const data = snap.data()?.data || "";
     paint(data.startsWith("data:image/jpeg;base64,") ? data : "");
   }, (e) => console.warn(e));
-}
-export async function savePhoto(app, uid, file) {
-  const img = await createImageBitmap(file), side = Math.min(img.width, img.height);
-  const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 320 });
-  canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
-  const data = canvas.toDataURL("image/jpeg", 0.82);
-  await setDoc(photoRef(app, uid), { data, updatedAt: Date.now() });
-  paint(data);
-}
-
-async function camera(app, uid, toast) {
-  const box = document.getElementById("pbox"), dlg = document.getElementById("dlg");
-  if (box.firstChild) return;
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }); }
-  catch (e) { console.warn(e); return toast("Camera is blocked or not available"); }
-  const video = Object.assign(document.createElement("video"), { srcObject: stream, autoplay: true, muted: true, playsInline: true });
-  video.style.cssText = "width:100%;border-radius:12px;margin:8px 0";
-  const snap = Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: "Use this picture" });
-  const stop = () => { stream.getTracks().forEach((t) => t.stop()); box.replaceChildren(); };
-  dlg.addEventListener("close", stop, { once: true });
-  snap.onclick = () => savePhoto(app, uid, video).then(() => { toast("Photo saved"); stop(); })
-    .catch((e) => { console.error(e); toast("Could not save the photo"); });
-  box.append(video, snap);
 }

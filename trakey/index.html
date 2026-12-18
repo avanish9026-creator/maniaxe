@@ -492,7 +492,14 @@ const BACK = { chat: ["organise", "Organise"], report: ["overview", "Home"], not
   exam: ["challenges", "Challenges"], questions: ["challenges", "Challenges"], games: ["challenges", "Challenges"] };
 const routeOf = () => { const t = location.hash.slice(1); return PARENT[t] ? t : "overview"; };
 
-const firstName = () => (M && M.profile.name || auth.currentUser?.displayName || "").trim().split(/\s+/)[0] || "there";
+// Same rule as the app: the Google account name first, then the name saved in the app profile, never the "Trakey User" placeholder if a real name exists.
+const shownName = () => {
+  const google = (auth.currentUser?.displayName || "").trim();
+  if (google) return google;
+  const saved = (M?.profile.name || "").trim();
+  return saved && saved.toLowerCase() !== "trakey user" ? saved : "Trakey User";
+};
+const firstName = () => { const n = shownName(); return n === "Trakey User" ? "there" : n.split(/\s+/)[0]; };
 const initial = () => (firstName()[0] || "T").toUpperCase();
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const navCount = (id) => !M ? "" : id === "organise" ? (M.tasks.filter((t) => !t.completed).length || "") : id === "challenges" ? (examRecords().length || "") : id === "learn" ? (M.learnNotes.length || "") : "";
@@ -503,7 +510,7 @@ const themeBtnIcon = () => themeIsDark() ? ICON.sun : ICON.moon;
 function accountDialog() {
   const dlg = $("dlg"), f = $("dlgform"), u = auth.currentUser, cur = themeGet();
   f.innerHTML = `<h3>Account</h3>
-    <div class="me" style="margin-bottom:6px"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(M ? M.profile.name || u?.displayName || "Trakey user" : u?.displayName || "")}</b><span>${esc(u?.email || "")}</span></div></div>
+    <div class="me" style="margin-bottom:6px"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(shownName())}</b><span>${esc(u?.email || "")}</span></div></div>
     <button type="button" class="mini" id="acset">Profile and settings</button>
     <label>Website appearance</label>
     <div class="seg">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${cur === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
@@ -538,7 +545,7 @@ function render() {
   tab = routeOf();
   const u = auth.currentUser;
   $("side").innerHTML = `<div class="brand"><img src="../assets/trakey-logo.png" alt="">Trakey</div>${navItems(true)}<div class="spacer"></div>
-    <button class="me" data-shell="account" style="text-align:left;color:inherit;cursor:pointer"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(M ? M.profile.name || u?.displayName || "Trakey user" : "")}</b><span>${esc(u?.email || "")}</span></div></button>
+    <button class="me" data-shell="account" style="text-align:left;color:inherit;cursor:pointer"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(shownName())}</b><span>${esc(u?.email || "")}</span></div></button>
     <div class="side-actions"><button class="mini" data-shell="refresh" title="Refresh">${ICON.refresh}Refresh</button><button class="mini" data-shell="theme" title="Switch theme">${themeBtnIcon()}Theme</button></div>`;
   $("bar").innerHTML = `<div class="card-bar">${navItems(false)}</div>`;
 
@@ -642,7 +649,7 @@ function taskDetail(t) {
 function reportView() {
   if (!RP) return '<div class="empty">report.js could not be loaded.<br>Upload report.js into the same folder as index.html.</div>';
   const r = RP.buildReport(M.report || { days: {}, habits: {} }, rpMonthly, M.profile.joinedAt || 0);
-  return head("Report", "Your weekly and monthly progress, from the activity the phone has backed up.") + RP.reportHTML(r, M.profile.name, esc);
+  return head("Report", "Your weekly and monthly progress, from the activity the phone has backed up.") + RP.reportHTML(r, shownName(), esc);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-rp]");
