@@ -360,3 +360,4 @@ a.btn.scgo { box-sizing: border-box; }
 .day { align-self: center; margin-top: 10px; background: var(--card); padding: 3px 12px; border-radius: 99px; }
 .copy { background: none; border: 0; padding: 4px 0 0; color: var(--blue-ink); font-size: 12px; }
 .send { display: flex; gap: 8px; align-items: center; position: sticky; bottom: 90px; margin-top: 10px; }
+html.has-photo .avatar { background-image: var(--photo); background-size: cover; background-position: center; color: transparent; }

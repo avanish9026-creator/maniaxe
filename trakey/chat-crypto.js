@@ -19,7 +19,7 @@ export async function sealLine(key, obj) {
 }
 
 // chat_index.bin = one base64 sealed JSON message per line; the newest "u" of an id wins
-export async function readIndex(key, bytes) {
+export async function readIndex(key, bytes, withDeleted = false) {
   const map = new Map();
   for (const line of text.decode(bytes).split("\n")) {
     if (!line.trim()) continue;
@@ -29,7 +29,7 @@ export async function readIndex(key, bytes) {
       if (!old || (m.u ?? m.ts) >= (old.u ?? old.ts)) map.set(m.id, m);
     } catch { /* skip unreadable line, like the app */ }
   }
-  return [...map.values()].filter((m) => !m.d).sort((a, b) => a.ts - b.ts);
+  return [...map.values()].filter((m) => withDeleted || !m.d).sort((a, b) => a.ts - b.ts);
 }
 
 // attachment = 8-byte IV prefix, then [int length][chunk]..., ended by length 0

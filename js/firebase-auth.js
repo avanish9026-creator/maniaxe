@@ -29,7 +29,7 @@ const firebaseConfig = {
     measurementId: "G-24D3NESCQ4"
 };
 
-import { saveHandoff, clearHandoff } from "./sso.js";
+import { saveHandoff, clearHandoff, signInEverywhere, signOutEverywhere } from "./sso.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -100,6 +100,7 @@ window.googleLogin = async function () {
     try {
         const result = await signInWithPopup(auth, googleProvider);
         saveHandoff(GoogleAuthProvider.credentialFromResult(result)); // lets Trakey Web and Ledra Web sign in automatically
+        await signInEverywhere(GoogleAuthProvider.credentialFromResult(result));
         message.style.color = "var(--correct)";
         message.textContent = "Google login successful!";
         setTimeout(() => { window.location.href = "index.html"; }, 600);
@@ -134,13 +135,7 @@ window.resetPassword = async function () {
 /* ---------------- logout ---------------- */
 
 window.logoutUser = async function () {
-    try {
-        clearHandoff();
-        await signOut(auth);
-        window.location.href = "index.html";
-    } catch (error) {
-        console.error(error);
-    }
+    window.location.href = "/login.html?logout=1";
 };
 
 
@@ -171,7 +166,7 @@ window.watchAuthState = function (callback) {
 window.protectPage = function (onUser) {
     onAuthStateChanged(auth, function (user) {
         if (!user) {
-            window.location.href = "login.html";
+            window.location.href = "/login.html?next=" + encodeURIComponent(location.pathname);
         } else if (typeof onUser === "function") {
             onUser(user);
         }

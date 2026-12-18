@@ -1,5 +1,6 @@
 // My Chat, shown inside Trakey Web. It stays loaded while you move around the site.
 import { GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { openKeyBlob, readIndex, readFile, sealLine } from "./chat-crypto.js";
 
 const API = "https://www.googleapis.com/drive/v3/files", TOKEN = "trakey_chat_token";
@@ -24,6 +25,7 @@ function store(mode, work) {
 const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete("me")).catch(() => {});
 
 async function forget() {
+  stopLive?.(); stopLive = null;
   key = null; messages = []; token = null;
   sessionStorage.removeItem(TOKEN);
   $("cList").replaceChildren();
@@ -53,8 +55,9 @@ export async function mount(root, firebaseAuth) {
   const saved = await store("readonly", (s) => s.get("me")).catch(() => null);
   if (saved?.uid === auth.currentUser?.uid) key = saved.key;
   screen();
+  listen();
   if (token && key) await run(load);
-  else say(token ? "Enter your My Chat backup password." : "Connect Google Drive to open your chat.");
+  else say(key ? "Live messages are on. Connect Google Drive to load older ones." : token ? "Enter your My Chat backup password." : "Connect Google Drive to open your chat.");
 }
 
 async function drive(url, init = {}) {
@@ -69,7 +72,7 @@ const named = (name) => files.filter((f) => f.name === name); // newest first
 const screen = () => {
   $("cConnect").hidden = !!token;
   $("cUnlock").hidden = !token || !!key;
-  $("cChat").hidden = !key || !messages.length;
+  $("cChat").hidden = !key;
   $("cForget").hidden = !key;
 };
 
@@ -91,13 +94,32 @@ async function load() {
     const list = await readIndex(key, await get(i));
     if (!list.length) continue;
     const have = new Set(list.map((m) => m.id));
+    const live = messages;
     messages = [...list, ...waiting.filter((m) => !have.has(m.id)).map((m) => ({ ...m, waiting: true }))].sort((a, b) => a.ts - b.ts);
+    merge(live); listen();
     say(`${messages.length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
     screen(); show(); toEnd();
     return;
   }
   key = null; await remember(null); screen();
   say(named("chat_index.bin").length ? "Your backup key changed. Enter the backup password again." : "No My Chat backup found. On your phone, tap Back up now.");
+}
+// live text: phone and web write sealed lines here, and both listen
+const liveBox = () => collection(getFirestore(auth.app), "users", auth.currentUser.uid, "chat_live");
+let stopLive = null;
+function merge(list) {
+  const map = new Map(messages.map((m) => [m.id, m]));
+  for (const m of list) { const old = map.get(m.id); if (!old || (m.u ?? m.ts) >= (old.u ?? old.ts)) map.set(m.id, m); }
+  messages = [...map.values()].filter((m) => !m.d).sort((a, b) => a.ts - b.ts);
+}
+function listen() {
+  if (stopLive || !key) return;
+  stopLive = onSnapshot(query(liveBox(), where("t", ">", Date.now() - 7 * 864e5)), async (snap) => {
+    const changed = snap.docChanges().filter((c) => c.type !== "removed").map((c) => c.doc.data().d);
+    if (!changed.length || !key) return;
+    merge(await readIndex(key, new TextEncoder().encode(changed.join("\n")), true));
+    show(); toEnd();
+  }, (e) => { stopLive = null; say("Live messages are off: " + e.message); });
 }
 const toEnd = () => $("cList").lastElementChild?.scrollIntoView({ block: "end" });
 const run = async (job) => { try { await job(); } catch (e) { say(e.message); } };
@@ -130,11 +152,9 @@ async function send() {
   $("cSend").disabled = true;
   try {
     const now = Date.now(), m = { id: now, ts: now, k: "text", x, u: now };
-    const form = new FormData();
-    form.append("metadata", new Blob([JSON.stringify({ name: `chat_web_${now}.bin`, parents: ["appDataFolder"] })], { type: "application/json" }));
-    form.append("file", new Blob([await sealLine(key, m)]));
-    await drive("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", body: form });
-    messages.push({ ...m, waiting: true });
+    const d = await sealLine(key, m);
+    // not awaited: Firestore shows it at once and sends it when the network allows
+    setDoc(doc(liveBox(), String(now)), { d, t: now }).catch((e) => say("Not sent: " + e.message));
     $("cText").value = "";
     show(); toEnd();
   } finally { $("cSend").disabled = false; }

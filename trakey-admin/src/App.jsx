@@ -134,7 +134,6 @@ export default function App() {
       if (d && d.role === "editor" && d.active !== false) { setRole("editor"); setUser(u); return true; }
     } catch (err) { console.warn("Team access check failed:", err); }
     setError("This account is not authorized yet. To get access, send this Account ID to the Trakey owner: " + u.uid);
-    signOut(auth);
     return false;
   }, []);
 
@@ -142,7 +141,7 @@ export default function App() {
     let cancelled = false;
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (cancelled) return;
-      if (u) await checkAdmin(u); else { setUser(null); setRole(""); }
+      if (u) await checkAdmin(u); else window.location.replace("/login.html?next=/trakey-admin/");
       if (!cancelled) setReady(true);
     });
     setPersistence(auth, browserLocalPersistence).catch((e) => console.warn("Auth persistence warning:", e));
@@ -160,7 +159,7 @@ export default function App() {
     try { const r = await signInWithEmailAndPassword(auth, email, password); await checkAdmin(r.user); }
     catch { setError("Invalid email or password."); } finally { setLoading(false); }
   };
-  const logout = async () => { await signOut(auth); setUser(null); setRole(""); window.location.hash = ""; };
+  const logout = async () => { window.location.assign("/login.html?logout=1"); };
 
   return (
     <UIProvider>

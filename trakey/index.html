@@ -66,7 +66,7 @@ try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t =
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { ssoSignIn, clearHandoff } from "../js/sso.js";
+import { ssoSignIn, clearHandoff, goLogin, goLogout } from "../js/sso.js";
 // core.js is loaded after sign-in (see load), so the Sign-in button works even if core.js is missing.
 let gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw;
 let L = null;                                   // learn.js, loaded after sign-in
@@ -132,6 +132,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+onAuthStateChanged(auth, (u) => import("./settings.js").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null)).catch(console.warn));
 
 let X = null;                                   // exam.js, loaded after sign-in
 let RP = null, rpMonthly = false;               // report.js: Weekly / monthly report
@@ -186,6 +187,7 @@ onAuthStateChanged(auth, async (user) => {
     $("signin").disabled = location.protocol === "file:"; $("signin").innerHTML = SIGNIN_HTML;
     if (ok) return;   // onAuthStateChanged fires again with the user
   }
+  if (!user) return goLogin("/trakey/" + location.hash);
   if (!user) { live.unsub.forEach((f) => f()); live = { uid: null, unsub: [], docs: {}, seq: {}, lastAt: 0 }; webExams = []; ex.view = "setup"; ex.rec = null; M = null; ln = { sid: null, tid: null, mode: 0, idx: 0, flipped: false, order: null, result: null }; $("login").classList.remove("hide"); $("app").classList.add("hide"); return; }
   $("login").classList.add("hide"); $("app").classList.remove("hide");
   load(user);
@@ -515,7 +517,7 @@ function accountDialog() {
     import("./settings.js").then((m) => m.openSettings({ app, uid: u.uid, fallback: M?.profile || {}, openDialog, esc, toast,
       saved: (c) => { if (M) Object.assign(M.profile, c); render(); } })).catch(() => toast("Settings could not load"));
   };
-  $("acout").onclick = () => { dlg.close(); clearHandoff(); signOut(auth); };
+  $("acout").onclick = () => { dlg.close(); goLogout(); };
   dlg.showModal();
 }
 

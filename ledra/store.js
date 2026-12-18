@@ -12,7 +12,7 @@ import {
   collection, doc, setDoc, writeBatch, onSnapshot
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
-import { ssoSignIn, clearHandoff } from '../js/sso.js';
+import { ssoSignIn, goLogin, goLogout } from '../js/sso.js';
 import { DEFAULT_SETTINGS, DEFAULT_SHOP } from './core.js';
 
 export const configured = !String(firebaseConfig.apiKey).startsWith('PASTE');
@@ -168,6 +168,7 @@ export function watchAuth(cb) {
       ssoTried = true;
       if (await ssoSignIn(auth, GoogleAuthProvider, signInWithCredential)) return;   // fires again with the user
     }
+    if (!user) return goLogin(location.pathname + location.hash);
     sync.user = user;
     if (user) listen(user); else stopListening();
     cb(user);
@@ -189,7 +190,7 @@ export async function signIn() {
   }
 }
 
-export const signOutUser = () => { clearHandoff(); return signOut(auth); };
+export const signOutUser = () => goLogout();
 
 /** Everything as one JSON text, for a manual download. */
 export function exportAll() {
