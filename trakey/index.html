@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="apple-touch-icon" href="../assets/trakey-logo.png">
 <meta name="theme-color" content="#0A0C10">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=31">
 <script>
 /* apply the saved theme before the page paints (no flash) */
 try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -68,7 +68,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signI
 import { getFirestore, doc, getDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ssoSignIn, clearHandoff, goLogin, goLogout } from "../js/sso.js";
 // core.js is loaded after sign-in (see load), so the Sign-in button works even if core.js is missing.
-import {wireReader,stopReading} from "./reader.js";
+import {wireReader,stopReading} from "./reader.js?v=31";
 import {assistantPage} from "./assistant.js";
 import {organiser} from "./organise.js";
 let gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw;
@@ -136,7 +136,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-onAuthStateChanged(auth, (u) => import("./settings.js?v=3").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null, u)).catch(console.warn));
+onAuthStateChanged(auth, (u) => import("./settings.js?v=31").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null, u)).catch(console.warn));
 
 let X = null;                                   // exam.js, loaded after sign-in
 let RP = null, rpMonthly = false;               // report.js: Weekly / monthly report
@@ -201,12 +201,12 @@ onAuthStateChanged(auth, async (user) => {
 async function load(user) {
   $("view").innerHTML = '<div class="empty">Loading your Trakey…</div>';
   try {
-    if (!gunzip) ({ gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw } = await import("./core.js?v=3"));
-    if (!X) { try { X = await import("./exam.js?v=3"); } catch (e) { console.error("exam.js", e); } }
-    if (!L) { try { L = await import("./learn.js?v=3"); } catch (e) { console.error("learn.js", e); } }
+    if (!gunzip) ({ gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw } = await import("./core.js?v=31"));
+    if (!X) { try { X = await import("./exam.js?v=31"); } catch (e) { console.error("exam.js", e); } }
+    if (!L) { try { L = await import("./learn.js?v=31"); } catch (e) { console.error("learn.js", e); } }
     if (!Q) { try { Q = await import("./qimport.js"); } catch (e) { console.error("qimport.js", e); } }
     if (!S) { try { S = await import("./scan.js"); } catch (e) { console.error("scan.js", e); } }
-    if (!RP) { try { RP = await import("./report.js?v=3"); } catch (e) { console.error("report.js", e); } }
+    if (!RP) { try { RP = await import("./report.js?v=31"); } catch (e) { console.error("report.js", e); } }
     if (!LB) { try { LB = await import("./library.js"); } catch (e) { console.error("library.js", e); } }
     const main = await getDoc(doc(db, "users", user.uid, "backup", "main"));
     if (!main.exists()) { M = buildModel({}); M.base = { notes: [], tasks: [], learnNotes: [] }; backupMeta = null; attachLive(user); applyLive(); return; }
@@ -268,7 +268,9 @@ function attachLive(user) {
 
 /** Features the phone has synced replace the backup copy; others keep showing the backup. */
 function applyLive() {
+  const previous=M?.learnNotes;
   if (M) for (const f of FEATURES) if (live.docs[f]) M[MODEL_KEY[f]] = normalizeFeature(f, live.docs[f]);
+  if(tab==="learn"&&document.querySelector(".scrollDeck")&&JSON.stringify(previous)===JSON.stringify(M?.learnNotes))return;
   render();
 }
 
@@ -577,7 +579,7 @@ function settingsPage(v,u){
     v.querySelectorAll("[data-color]").forEach(x=>x.classList.toggle("on",x===b));
   });
   const form=$("prefsPage");
-  import("./settings.js?v=3").then(m=>m.openSettings({app,uid:u.uid,fallback:M.profile,esc,toast:msg=>{
+  import("./settings.js?v=31").then(m=>m.openSettings({app,uid:u.uid,fallback:M.profile,esc,toast:msg=>{
     if(!form.elements.length)form.textContent=msg;toast(msg)
   },saved:c=>{if(M&&auth.currentUser?.uid===u.uid){Object.assign(M.profile,c);render()}},
   openDialog:(title,body,save)=>{
@@ -644,7 +646,7 @@ function render() {
   v.hidden = inChat; $("banner").hidden = inChat || (!liveError && ["plans","expenses","checklist"].includes(tab));
   $("chatview").hidden = !inChat;
   if (inChat) {
-    chatReady ||= import("./chat.js?v=3").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
+    chatReady ||= import("./chat.js?v=31").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
     return;
   }
   if(["settings","ai"].includes(tab)){
@@ -674,14 +676,16 @@ document.addEventListener("click", (e) => {
 window.addEventListener("hashchange", () => { tab = routeOf(); ui.q = ""; ui.folder = "All"; ui.qfolder = null; window.scrollTo(0, 0); if (M) render(); });
 tab = routeOf();
 
+let autoStart=false;
 function wire() {
   if(tab==="learn"&&L&&ln.tid&&!ln.result&&!ui.q&&!ln.stats){
     const t=learnSubjects().find(s=>s.id===ln.sid)?.topics.find(t=>t.id===ln.tid);
     if(t){
       const items=ln.mode!==1&&ln.order?.length===t.items.length?ln.order.map(i=>t.items[i]):t.items;
-      wireReader($("view"),items,study().voice,voice=>storeStudy({voice}),toast,i=>{ln.idx=i;storeStudy({idx:i})});
       const deck=document.querySelector(".scrollDeck");
       if(deck&&ln.idx&&deck.children[1])deck.scrollTop=(deck.children[1].offsetTop-deck.children[0].offsetTop)*ln.idx;
+      wireReader($("view"),items,study().voice,voice=>storeStudy({voice}),toast,i=>{ln.idx=i;storeStudy({idx:i})},autoStart);
+      autoStart=false;
     }
   }
   const s = $("search");
@@ -1024,7 +1028,7 @@ document.addEventListener("click", (e) => {
     const picks=[...new Set([...L.shuffle(fresh.filter(x=>x.mine)).slice(0,2),...L.shuffle(fresh.length>=5?fresh:items)])].slice(0,5);
     return startLearnPractice({id:"quick5",title:"Quick 5",items:picks},5);
   }
-  if(act==="resume"){const s=study();reset();Object.assign(ln,{sid:s.sid,tid:s.tid,idx:s.idx||0,mode:s.mode||0});render();return}
+  if(act==="resume"){const s=study();autoStart=s.mode===2;reset();Object.assign(ln,{sid:s.sid,tid:s.tid,idx:s.idx||0,mode:s.mode||0});render();return}
   if(act==="got"){
     const scroll=document.querySelector(".scrollDeck")?.scrollTop||0;
     markCard(b.dataset.id);
@@ -1047,7 +1051,7 @@ document.addEventListener("click", (e) => {
     const t = subjects.find((s) => s.id === ln.sid)?.topics.find((x) => x.id === ln.tid);
     if (t) ln.mode = t.listView ? 1 : 0;
   }
-  else if (act === "mode") { ln.mode = Number(b.dataset.mode); ln.flipped = false; }
+  else if (act === "mode") { ln.mode = Number(b.dataset.mode); autoStart=ln.mode===2; ln.flipped = false; }
   else if (act === "flip") return flipCard();
   else if (act === "next") { ln.idx++; ln.flipped = false; }
   else if (act === "prev") { ln.idx = Math.max(0, ln.idx - 1); ln.flipped = false; }

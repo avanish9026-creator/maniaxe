@@ -1,3 +1,4 @@
+import {packArchive,openArchive,asText} from "./archive.js";
 // My Chat, shown inside Trakey Web. It stays loaded while you move around the site.
 import { GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { writeBatch, getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -33,6 +34,7 @@ function store(mode, work) {
 const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete("me")).catch(() => {});
 
 async function forget() {
+  closePanel(); files=[];clearTimeout(cacheTimer);
   selected.clear(); dismiss(); editor?.close();
   stopLive?.(); stopLive = null;
   key = null; messages = []; remembered = false; setToken(null);
@@ -46,7 +48,7 @@ export async function mount(root, firebaseAuth) {
   auth = firebaseAuth;
   root.innerHTML = `<header class="chatHead"><a href="#overview" aria-label="Back to Home">‹</a><div class="avatar">T</div><div class="chatWho"><b>My Chat</b><div id="cStatus" tabindex="0" role="status"></div></div>
     <button id="findChat" class="iconbtn" aria-label="Search messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
-    <details id="chatOptions" hidden><summary aria-label="Chat options">⋮</summary><div><button id="cMore">Refresh from Drive</button><button id="cForget">Lock &amp; forget device</button></div></details></header>
+    <details id="chatOptions" hidden><summary aria-label="Chat options">⋮</summary><div><button data-tool="backup">Backup</button><button data-tool="look">Settings</button><button data-tool="jump">Jump to date</button><button data-tool="export">Export chat</button><button data-tool="hidden">Hidden messages</button><button data-tool="clear" class="danger">Clear chat</button><button id="cMore">Refresh from Drive</button><button id="cForget">Lock &amp; forget device</button></div></details></header>
     <div class="chatbox">
       <button class="btn" id="cConnect">Connect Google Drive</button>
       <div id="cUnlock" hidden><input id="cPw" type="password" placeholder="Backup password" autocomplete="off">
@@ -55,6 +57,8 @@ export async function mount(root, firebaseAuth) {
         <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend">Send</button></div></div>
     </div>
     `;
+  applyLook();
+  for(const b of root.querySelectorAll("[data-tool]"))b.onclick=()=>tools[b.dataset.tool]();
   $("findChat").onclick=()=>{
     const q=$("cQ");q.hidden=!q.hidden;
     if(q.hidden){q.value="";show();toEnd()}else q.focus();
@@ -67,7 +71,7 @@ export async function mount(root, firebaseAuth) {
   });
   $("delMany").onclick=()=>run(deletePicked);
   $("unpick").onclick=clearPick;
-  window.addEventListener("hashchange",()=>{clearPick();$("chatOptions").open=false});
+  window.addEventListener("hashchange",()=>{closePanel();clearPick();$("chatOptions").open=false});
   window.visualViewport?.addEventListener("resize",fit);
   window.visualViewport?.addEventListener("scroll",fit);
   fit();
@@ -86,7 +90,7 @@ export async function mount(root, firebaseAuth) {
   const saved = await store("readonly", (s) => s.get("me")).catch(() => null);
   if (saved?.uid === auth.currentUser?.uid) { key = saved.key; remembered = true; }
   screen();
-  if (key && await loadCache()) { show(); toEnd(); say(`${messages.filter(m=>!m.d).length} messages · saved on this computer`); }
+  if (key && await loadCache()) { show(); toEnd(); say(`${messages.filter(m=>!m.d&&!m.sc).length} messages · saved on this computer`); }
   listen();
   if (token && key) await run(load);
   else if (key) { if (!messages.length) say("Live messages are on. Tap Refresh from Google Drive to load older ones."); }
@@ -96,8 +100,10 @@ export async function mount(root, firebaseAuth) {
 // the messages are also kept on this computer, sealed with the chat key, so later visits open at once
 async function saveCache() {
   if (!remembered || !key) return;
+  const session=key;
   try {
     const lines = await Promise.all(messages.map(({ waiting, ...m }) => sealLine(key, m)));
+    if(session!==key||!remembered)return;
     await store("readwrite", (s) => s.put({ uid: auth.currentUser.uid, lines }, CACHE));
   } catch { /* the cache is only a convenience */ }
 }
@@ -138,22 +144,25 @@ async function listFiles() {
 
 // phone backup plus the messages written on the web that the phone has not collected yet
 async function load() {
+  const loadingKey=key;
   say("Loading your chat…");
   await listFiles();
   const waiting = [];
   for (const f of files.filter((f) => f.name.startsWith("chat_web_"))) waiting.push(...await readIndex(key, await get(f)));
   for (const i of named("chat_index.bin")) {
     const list = await readIndex(key, await get(i), true);
+    if (loadingKey!==key)return;
     if (!list.length) continue;
     const have = new Set(list.map((m) => m.id));
     const live = messages;
     messages = [...list, ...waiting.filter((m) => !have.has(m.id)).map((m) => ({ ...m, waiting: true }))].sort((a, b) => a.ts - b.ts);
     merge(live); listen();
-    say(`${messages.filter(m=>!m.d).length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
+    say(`${messages.filter(m=>!m.d&&!m.sc).length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
     screen(); show(); toEnd(); cacheSoon();
     return;
   }
-  key = null; await remember(null); screen();
+  if(loadingKey!==key)return;
+  closePanel();key = null; await remember(null); screen();
   say(named("chat_index.bin").length ? "Your backup key changed. Enter the backup password again." : "No My Chat backup found. On your phone, tap Back up now.");
 }
 // live text: phone and web write sealed lines here, and both listen
@@ -181,7 +190,7 @@ const toEnd = () => { const l = $("cList"); l.scrollTop = l.scrollHeight; };
 const run = async (job) => { try { await job(); } catch (e) { say(e.message); } };
 
 async function getToken() {
-  if (token) return;
+  if (token&&readToken()) return;
   const p = new GoogleAuthProvider();
   p.addScope("https://www.googleapis.com/auth/drive.appdata");
   p.setCustomParameters({ login_hint: auth.currentUser.email });
@@ -281,18 +290,15 @@ function show() {
   let day = "";
   const out = [];
   for (const m of messages) {
-    if (m.d) continue;
+    if (m.d||m.sc) continue;
     if (q && (m.sc || !`${m.x} ${m.n}`.toLowerCase().includes(q))) continue;
     const when = new Date(m.ts), d = when.toDateString();
     if (d !== day) out.push(el("span", "day", (day = d)));
     const row = el("div", "msg");
-    if (m.sc) { // hidden message: shown for 20 seconds, as in the app
-      const b = el("button", "mini", "🔒 Hidden message · tap to show");
-      b.onclick = () => { const c = body(m); b.replaceWith(c); setTimeout(() => c.replaceWith(b), 20000); };
-      row.append(b);
-    } else row.append(body(m));
+    row.msgTime=m.ts;
+    row.append(body(m));
     row.append(el("small", "", [m.waiting ? "Waiting for phone" : "", m.p ? "Pinned" : "", m.e ? "Edited" : "", when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")));
-    if (!m.sc) bindMenu(row,m);
+    bindMenu(row,m);
     if(eligible(m)){
       row.mid=m.id;
       row.addEventListener("click",e=>{
@@ -334,6 +340,7 @@ function bindMenu(row,m){
     });
     if(m.k==="text"&&!m.f){
       item(selected.has(m.id)?"Deselect":"Select",()=>toggle(m.id));
+      item("Hide",()=>changeVisibility(m,true));
       item("Edit",()=>changeMessage(m,false));
       item("Delete",()=>changeMessage(m,true));
     }
@@ -426,3 +433,177 @@ async function deletePicked(){
     selected.clear();merge(updates);show();cacheSoon();say(list.length+" deleted");
   }finally{$("delMany").disabled=false}
 }
+
+// Chat menu. Dialogs belong to the current unlocked session only.
+let panel=null,hideTimer;
+function closePanel(){
+  clearTimeout(hideTimer);
+  if(panel){panel.close();panel.remove();panel=null}
+}
+function sheet(title,markup,action,submit){
+  closePanel();
+  const d=panel=el("dialog","chatSheet"),session=key;
+  d.innerHTML='<form><h3></h3>'+markup+'<p class="m" role="status"></p><div class="btnrow"><button type="button" class="mini">Close</button>'+(action?'<button class="btn" type="submit"></button>':'')+'</div></form>';
+  const f=d.querySelector("form"),status=f.querySelector("[role=status]"),ok=f.querySelector("[type=submit]");
+  d.querySelector("h3").textContent=title;
+  f.querySelector("button[type=button]").onclick=closePanel;
+  const valid=()=>d===panel&&d.open&&key===session;
+  if(ok)ok.textContent=action;
+  d.onclose=()=>{if(panel===d)closePanel()};
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    if(!ok||ok.disabled||!valid())return;
+    ok.disabled=true;status.textContent="Working…";
+    try{
+      await submit(new FormData(f),valid,status);
+      if(valid())closePanel();
+    }catch(err){if(valid()){status.textContent=err.message;ok.disabled=false}}
+  };
+  document.body.append(d);d.showModal();return d;
+}
+const visibleTexts=()=>messages.filter(eligible);
+const dayKey=ts=>{
+  const d=new Date(ts);
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+};
+function downloadFile(blob,name){
+  const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+const lookKey=()=>"trakey:chatLook:"+auth.currentUser.uid;
+function applyLook(prefs){
+  if(!prefs){try{prefs=JSON.parse(localStorage.getItem(lookKey()))}catch{}}
+  const root=$("chatview");
+  root.dataset.wall=prefs?.wall||"dots";
+  root.dataset.bubble=prefs?.bubble||"sky";
+  root.style.setProperty("--chatSize",Math.max(13,Math.min(24,Number(prefs?.size)||15))+"px");
+}
+async function verifyHidden(password){
+  const session=key;
+  await getToken();
+  await listFiles();
+  if(!named("chat_key.json").length)throw Error("No backup key found in Drive.");
+  const proof=await sealLine(session,{id:1,ts:1,x:"verify"});
+  for(const file of named("chat_key.json")){
+    const data=await get(file);
+    try{
+      const candidate=await openKeyBlob(decode(data),password);
+      if((await readIndex(candidate,new TextEncoder().encode(proof))).length)return;
+    }catch{}
+  }
+  throw Error("Check your My Chat backup password.");
+}
+async function changeVisibility(m,hidden){
+  if(!key||m.d||m.k!=="text"||m.f||!messages.includes(m))throw Error("Message changed. Reopen it.");
+  const session=key,ref=doc(liveBox(),String(m.id));
+  const next={...m,sc:hidden?1:0,u:Math.max(Date.now(),(m.u||m.ts)+1)};
+  delete next.waiting;
+  const d=await sealLine(session,next);
+  if(session!==key||!messages.includes(m))return;
+  await setDoc(ref,{d,t:next.u});
+  if(session!==key)return;
+  merge([next]);show();cacheSoon();say(hidden?"Moved to Hidden messages":"Message restored");
+}
+function hiddenList(){
+  const d=sheet("Hidden messages",'<p class="m">Closes automatically in one minute.</p><section></section>');
+  const list=d.querySelector("section");
+  for(const m of messages.filter(x=>x.sc&&!x.d).reverse()){
+    const entry=el("article","oBox");
+    entry.append(el("small","",new Date(m.ts).toLocaleString()),el("p","",m.x||m.n||"Attachment"));
+    if(m.k==="text"&&!m.f){
+      const b=el("button","mini","Unhide");
+      b.type="button";
+      b.onclick=async()=>{
+        b.disabled=true;
+        try{await changeVisibility(m,false);if(panel===d)hiddenList()}
+        catch(e){b.disabled=false;d.querySelector("[role=status]").textContent=e.message}
+      };
+      entry.append(b);
+    }else entry.append(el("small","","Manage attachments on your phone."));
+    list.append(entry);
+  }
+  if(!list.childElementCount)list.textContent="No hidden messages.";
+  d.dataset.private="true";hideTimer=setTimeout(closePanel,60000);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&panel?.dataset.private)closePanel()});
+const scopeNote="Only loaded, visible text messages are included. Hidden messages, attachments and files are excluded.";
+const tools={
+  look(){
+    const root=$("chatview");
+    const d=sheet("Chat settings",`<label>Text size</label><input type="range" name="size" min="13" max="24"><output></output>
+      <label>Background</label><select name="wall"><option value="dots">Dots</option><option value="plain">Plain</option><option value="night">Mountain night</option><option value="grid">Grid</option></select>
+      <label>Message colour</label><select name="bubble"><option value="sky">Sky</option><option value="mint">Mint</option><option value="violet">Violet</option><option value="slate">Slate</option></select>
+      <div class="lookSample">Your messages will look like this.</div><small>Saved on this browser.</small>`,"Save",fd=>{
+      const prefs=Object.fromEntries(fd);localStorage.setItem(lookKey(),JSON.stringify(prefs));applyLook(prefs);
+    });
+    const f=d.querySelector("form"),fields=f.elements;
+    fields.wall.value=root.dataset.wall;fields.bubble.value=root.dataset.bubble;fields.size.value=parseInt(root.style.getPropertyValue("--chatSize"));
+    f.oninput=()=>{const s=f.querySelector(".lookSample");s.style.fontSize=fields.size.value+"px";s.dataset.bubble=fields.bubble.value;f.querySelector("output").textContent=fields.size.value+" px"};
+    f.oninput();
+  },
+  jump(){
+    const rows=messages.filter(m=>!m.d&&!m.sc);
+    if(!rows.length)return say("No messages to jump to.");
+    sheet("Jump to date",'<label>Choose a day</label><input type="date" name="day" required><p class="m">Opens the first message on or after this date.</p>',"Jump",fd=>{
+      const target=messages.find(m=>!m.d&&!m.sc&&dayKey(m.ts)>=fd.get("day"));
+      if(!target)throw Error("There are no loaded messages on or after that date.");
+      $("cQ").value="";$("cQ").hidden=true;show();
+      const row=[...$("cList").children].find(r=>r.msgTime===target.ts);
+      row?.scrollIntoView({block:"center"});row?.classList.add("jumpMark");setTimeout(()=>row?.classList.remove("jumpMark"),2200);
+    });
+  },
+  export(){
+    sheet("Export chat",'<p>'+scopeNote+'</p><p>This creates a readable, unencrypted text file. Anyone with the file can read it.</p>',"Download TXT",()=>{
+      const rows=visibleTexts();if(!rows.length)throw Error("No visible text messages.");
+      downloadFile(new Blob([asText(rows)],{type:"text/plain;charset=utf-8"}),"Trakey-chat-"+dayKey(Date.now())+".txt");
+    });
+  },
+  backup(){
+    const d=sheet("Backup",'<p>Download an encrypted copy to this device. Your Android Drive backup stays unchanged.</p><p class="m">'+scopeNote+'</p><label>New archive password</label><input type="password" name="pw" required minlength="12" autocomplete="new-password"><label>Repeat password</label><input type="password" name="again" required autocomplete="new-password"><p class="m">Use 12 or more characters. Lost archive passwords cannot be recovered.</p>',"Download backup",async(fd,valid)=>{
+      const rows=visibleTexts();if(!rows.length)throw Error("No visible text messages.");
+      if(fd.get("pw")!==fd.get("again"))throw Error("Passwords do not match.");
+      const blob=await packArchive(rows,fd.get("pw"));
+      if(valid())downloadFile(blob,"Trakey-"+dayKey(Date.now())+".trk");
+    });
+    const b=el("button","mini","Open a backup");b.type="button";b.onclick=tools.open;d.querySelector(".btnrow").append(b);
+  },
+  open(){
+    sheet("Open a backup",'<p>Read a saved web archive without changing your live chat.</p><input type="file" name="file" required accept=".trk"><label>Archive password</label><input type="password" name="pw" required autocomplete="off">',"Open",async(fd,valid)=>{
+      const rows=await openArchive(fd.get("file"),fd.get("pw"));
+      if(!valid())return;
+      const d=sheet("Backup · read only","<pre></pre>");
+      d.dataset.private="true";d.querySelector("pre").textContent=asText(rows);
+    });
+  },
+  hidden(){
+    sheet("Hidden messages",'<p>Verify your My Chat backup password with the key from Google Drive.</p><input type="password" name="pw" required autocomplete="off" aria-label="Backup password">',"Unlock",async(fd,valid)=>{
+      await verifyHidden(fd.get("pw"));if(valid())hiddenList();
+    });
+  },
+  clear(){
+    const list=visibleTexts();
+    if(!list.length)return say("No visible text messages to clear.");
+    sheet("Clear chat",'<p class="clearWarning"></p><p>'+scopeNote+' This includes messages outside your search. Deletes sync to your phone. Older Drive backups remain unchanged. This cannot be undone here.</p><label>Type CLEAR to confirm</label><input type="text" name="confirm" required autocomplete="off">',"Delete messages",async(fd,valid,status)=>{
+      if(fd.get("confirm")!=="CLEAR")throw Error("Type CLEAR exactly to confirm.");
+      let count=0;
+      try{
+        for(let i=0;i<list.length;i+=100){
+          if(!valid())return;
+          const chunk=list.slice(i,i+100),batch=writeBatch(getFirestore(auth.app)),box=liveBox(),updates=[];
+          for(const m of chunk){
+            const u=Math.max(Date.now(),(m.u||m.ts)+1),next={...m,u,d:u,x:""};
+            batch.set(doc(box,String(m.id)),{d:await sealLine(key,next),t:u});updates.push(next);
+          }
+          if(!valid())return;
+          if(chunk.some(m=>!messages.includes(m)))throw Error("Chat changed. Review the remaining messages.");
+          await batch.commit();
+          if(!key||session!==key)return;
+          count+=updates.length;merge(updates);show();cacheSoon();status.textContent=count+" deleted";
+        }
+        say(count+" messages deleted");
+      }catch(e){throw Error(count+" deleted. "+e.message)}
+    }).querySelector(".clearWarning").textContent="Delete "+list.length+" text messages from My Chat?";
+    const session=key;
+  }
+};

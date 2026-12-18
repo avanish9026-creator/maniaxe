@@ -1,4 +1,4 @@
-import {speakerButton,readerPanel} from "./reader.js";
+import {speakerButton,readerPanel} from "./reader.js?v=31";
 // Trakey Web: Learn. Same structure as the Learn screen in the Trakey app:
 //   Subject  ->  Topic  ->  Card (front / back)  ->  Practice
 // Pure logic + HTML builders. No Firebase and no DOM access in here (index.html wires the events),
@@ -266,7 +266,7 @@ function topicHTML(ctx, subject, topic) {
   }
   return `<button class="chip" data-ln="subject" data-sid="${esc(subject.id)}">← ${esc(subject.title)}</button>` +
     head(esc(topic.title), `${items.length} cards · ${got} learned${topic.hint && !topic.isNotes ? " · " + esc(topic.hint) : ""}`, actions) +
-    `<div class="btnrow" style="margin:0 0 14px"><button class="chip ${ln.mode === 0 ? "on" : ""}" data-ln="mode" data-mode="0">Cards</button><button class="chip ${ln.mode === 1 ? "on" : ""}" data-ln="mode" data-mode="1">List</button><button class="chip ${ln.mode===2?"on":""}" data-ln="mode" data-mode="2">Scroll</button><button class="mini" data-ln="size">Aa</button><button class="mini" data-ln="print">Print / PDF</button></div>` + readerPanel()+body;
+    `<div class="btnrow" style="margin:0 0 14px"><button class="chip ${ln.mode === 0 ? "on" : ""}" data-ln="mode" data-mode="0">Cards</button><button class="chip ${ln.mode === 1 ? "on" : ""}" data-ln="mode" data-mode="1">List</button><button class="chip ${ln.mode===2?"on":""}" data-ln="mode" data-mode="2">Scroll</button><button class="mini" data-ln="size">Aa</button><button class="mini" data-ln="print">Print / PDF</button></div>` + readerPanel(ln.mode===2)+body;
 }
 
 /** Practice result: res = { title, answers:[{ question, answer, selected, correct, skipped, explanation }], seconds } */
