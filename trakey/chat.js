@@ -34,6 +34,7 @@ function store(mode, work) {
 const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete("me")).catch(() => {});
 
 async function forget() {
+  undoDelete();
   closePanel(); files=[];clearTimeout(cacheTimer);
   selected.clear(); dismiss(); editor?.close();
   stopLive?.(); stopLive = null;
@@ -290,7 +291,7 @@ function show() {
   let day = "";
   const out = [];
   for (const m of messages) {
-    if (m.d||m.sc) continue;
+    if (m.d||m.sc||pending?.skip.has(m)) continue;
     if (q && (m.sc || !`${m.x} ${m.n}`.toLowerCase().includes(q))) continue;
     const when = new Date(m.ts), d = when.toDateString();
     if (d !== day) out.push(el("span", "day", (day = d)));
@@ -370,15 +371,16 @@ function changeMessage(m,del){
     e.preventDefault();
     if(!del&&!input.value.trim())return input.focus();
     if(!messages.includes(m)){dialog.close();return say("Message changed. Open it again.")}
+    if(del){dialog.close();queueDelete([m]);return}
     save.disabled=cancel.disabled=true;
     try{
       const u=Math.max(Date.now(),(m.u||m.ts)+1),ref=doc(liveBox(),String(m.id));
-      const next={...m,u,...(del?{d:u,x:""}:{x:input.value.trim(),e:1})};
+      const next={...m,u,x:input.value.trim(),e:1};
       delete next.waiting;
       const d=await sealLine(key,next);
       await setDoc(ref,{d,t:u});
       if(!key||!dialog.isConnected)return;
-      merge([next]);show();cacheSoon();dialog.close();say(del?"Message deleted":"Changes saved");
+      merge([next]);show();cacheSoon();dialog.close();say("Changes saved");
     }catch(err){save.disabled=cancel.disabled=false;alert("Could not save. "+err.message)}
   };
   document.body.append(dialog);dialog.showModal();
@@ -416,22 +418,63 @@ function paint(){
     row.classList.toggle("chosen",selected.has(row.mid));
   }
 }
-async function deletePicked(){
-  const list=picked(),session=key;
-  if(!list.length||!confirm("Delete "+list.length+" selected messages from My Chat?"))return;
-  const batch=writeBatch(getFirestore(auth.app)),box=liveBox();
-  $("delMany").disabled=true;
+let pending=null;
+function undoDelete(){
+  const job=pending;
+  if(!job||job.started)return;
+  clearInterval(job.tick);clearTimeout(job.timeout);
+  pending=null;job.bar.remove();
+  if(key===job.session){show();$("cList").scrollTop=job.scroll;say("Deletion cancelled")}
+}
+window.addEventListener("pagehide",undoDelete);
+window.addEventListener("hashchange",undoDelete);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pending&&!document.querySelector("dialog[open]"))undoDelete()});
+function queueDelete(list){
+  if(pending)return say("Finish or undo the current deletion first.");
+  if(!key||!list.length||list.some(m=>!eligible(m)||!messages.includes(m)))return say("Chat changed. Check the messages and try again.");
+  const bar=el("div","undoBar"),label=el("span"),button=el("button","mini","Undo");
+  bar.setAttribute("role","status");button.type="button";button.onclick=undoDelete;
+  bar.append(label,button);
+  const job=pending={list,skip:new Set(list),session:key,scroll:$("cList").scrollTop,bar,label,button,started:false};
+  selected.clear();show();
+  $("cChat").insertBefore(bar,$("cList").nextSibling);
+  const end=Date.now()+6000;
+  const update=()=>label.textContent="Deleting "+list.length+(list.length===1?" message":" messages")+" in "+Math.max(1,Math.ceil((end-Date.now())/1000))+"s";
+  update();job.tick=setInterval(update,250);
+  job.timeout=setTimeout(()=>commitDelete(job),6000);
+}
+async function commitDelete(job){
+  if(job!==pending||job.started)return;
+  if(job.session!==key||$("chatview").hidden)return undoDelete();
+  job.started=true;clearInterval(job.tick);job.button.hidden=true;
+  const {session,list}=job;
+  let count=0;
   try{
-    const updates=list.map(m=>{
-      const u=Math.max(Date.now(),(m.u||m.ts)+1);
-      return {...m,x:"",u,d:u};
-    });
-    for(const m of updates)batch.set(doc(box,String(m.id)),{d:await sealLine(session,m),t:m.u});
-    if(key!==session||list.some(m=>!messages.includes(m)))throw Error("Messages changed. Review your selection.");
-    await batch.commit();
-    if(key!==session)return;
-    selected.clear();merge(updates);show();cacheSoon();say(list.length+" deleted");
-  }finally{$("delMany").disabled=false}
+    for(let i=0;i<list.length;i+=100){
+      if(session!==key)return;
+      job.label.textContent="Deleting messages · "+count+" / "+list.length;
+      const chunk=list.slice(i,i+100),batch=writeBatch(getFirestore(auth.app)),box=liveBox(),updates=[];
+      for(const m of chunk){
+        const u=Math.max(Date.now(),(m.u||m.ts)+1),next={...m,u,d:u,x:""};
+        batch.set(doc(box,String(m.id)),{d:await sealLine(session,next),t:u});updates.push(next);
+      }
+      if(session!==key)return;
+      if(chunk.some(m=>!messages.includes(m)))throw Error("Chat changed. Review the remaining messages.");
+      await batch.commit();
+      if(session!==key)return;
+      count+=chunk.length;merge(updates);cacheSoon();
+    }
+    say(count+(count===1?" message deleted":" messages deleted"));
+  }catch(e){if(session===key)say(count+" deleted. "+e.message)}
+  finally{
+    job.bar.remove();
+    if(job===pending)pending=null;
+    if(session===key)show();
+  }
+}
+function deletePicked(){
+  const list=picked();
+  if(list.length&&confirm("Delete "+list.length+" selected messages from My Chat? You have 6 seconds to undo."))queueDelete(list);
 }
 
 // Chat menu. Dialogs belong to the current unlocked session only.
@@ -584,26 +627,9 @@ const tools={
   clear(){
     const list=visibleTexts();
     if(!list.length)return say("No visible text messages to clear.");
-    sheet("Clear chat",'<p class="clearWarning"></p><p>'+scopeNote+' This includes messages outside your search. Deletes sync to your phone. Older Drive backups remain unchanged. This cannot be undone here.</p><label>Type CLEAR to confirm</label><input type="text" name="confirm" required autocomplete="off">',"Delete messages",async(fd,valid,status)=>{
+    sheet("Clear chat",'<p class="clearWarning"></p><p>'+scopeNote+' This includes messages outside your search. Deletes sync to your phone. Older Drive backups remain unchanged. You have 6 seconds to undo before deletion starts.</p><label>Type CLEAR to confirm</label><input type="text" name="confirm" required autocomplete="off">',"Delete messages",async(fd,valid,status)=>{
       if(fd.get("confirm")!=="CLEAR")throw Error("Type CLEAR exactly to confirm.");
-      let count=0;
-      try{
-        for(let i=0;i<list.length;i+=100){
-          if(!valid())return;
-          const chunk=list.slice(i,i+100),batch=writeBatch(getFirestore(auth.app)),box=liveBox(),updates=[];
-          for(const m of chunk){
-            const u=Math.max(Date.now(),(m.u||m.ts)+1),next={...m,u,d:u,x:""};
-            batch.set(doc(box,String(m.id)),{d:await sealLine(key,next),t:u});updates.push(next);
-          }
-          if(!valid())return;
-          if(chunk.some(m=>!messages.includes(m)))throw Error("Chat changed. Review the remaining messages.");
-          await batch.commit();
-          if(!key||session!==key)return;
-          count+=updates.length;merge(updates);show();cacheSoon();status.textContent=count+" deleted";
-        }
-        say(count+" messages deleted");
-      }catch(e){throw Error(count+" deleted. "+e.message)}
+      queueDelete(list);
     }).querySelector(".clearWarning").textContent="Delete "+list.length+" text messages from My Chat?";
-    const session=key;
   }
 };

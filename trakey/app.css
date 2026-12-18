@@ -592,3 +592,5 @@ body[data-page=organise] #view .tile:last-child{grid-column:1/-1;min-height:92px
 .chatSheet .lookSample{margin:18px 0;padding:12px 15px;border-radius:18px 18px 4px 18px}
 #cList .jumpMark{outline:3px solid var(--blue);outline-offset:2px}
 @media print{.autoRead{display:none}}
+.undoBar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--elev);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:8px 14px;margin-top:6px;font-size:14px;flex:none}
+.undoBar .mini{background:var(--blue);color:var(--on-blue);font-weight:700}
