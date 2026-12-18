@@ -55,7 +55,10 @@ const PROJECTS = [
   { apiKey: "AIzaSyC-XXu2cbUlnJCMMeCFSuYAtpM0sL1V5eg", authDomain: "ledra-f8331.firebaseapp.com", projectId: "ledra-f8331", appId: "1:177556433624:web:b6197f0da2aa365b4ac5ad" },
 ];
 
+export const ssoErrors = [];   // filled by eachProject: { project, code } for every project that refused
+
 async function eachProject(work) {
+  ssoErrors.length = 0;
   const base = "https://www.gstatic.com/firebasejs/10.14.1/";
   const [A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js")]);
   for (const config of PROJECTS) {
@@ -67,6 +70,7 @@ async function eachProject(work) {
       await work(F, auth);
     } catch (err) {
       console.warn("Single sign-on failed for " + config.projectId, err && err.code);
+      ssoErrors.push({ project: config.projectId, code: (err && err.code) || String(err && err.message || err) });
     } finally {
       if (app) await A.deleteApp(app);
     }

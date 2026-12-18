@@ -1,7 +1,7 @@
 // The only sign-in screen on maniaxe.in.
 import "./firebase-auth.js";
 import { GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { saveHandoff, clearHandoff, connectApps, appsConnected, signOutEverywhere } from "./sso.js";
+import { saveHandoff, clearHandoff, connectApps, appsConnected, signOutEverywhere, ssoErrors } from "./sso.js";
 
 const auth = window.maniaxeAuth;
 const button = document.getElementById("go"), msg = document.getElementById("msg");
@@ -36,7 +36,10 @@ button.onclick = async () => {
     const credential = GoogleAuthProvider.credentialFromResult(result);
     saveHandoff(credential);
     msg.textContent = "Signing you in to all apps…";
-    if (!(await connectApps(credential))) throw new Error("Signed in to Typing, but Trakey or Ledra refused the sign-in. Check the Firebase setting in LOGIN_SETUP.md.");
+    if (!(await connectApps(credential))) {
+      const why = ssoErrors.map((e) => (e.project === "ledra-f8331" ? "Ledra" : "Trakey") + " (" + e.code + ")").join(", ");
+      throw new Error("Signed in to Typing, but " + (why || "Trakey or Ledra") + " refused the sign-in. Check the Firebase setting in LOGIN_SETUP.md.");
+    }
     location.replace(next);
   } catch (error) {
     msg.textContent = error.code === "auth/popup-closed-by-user" ? "Sign-in was cancelled." : error.message;
