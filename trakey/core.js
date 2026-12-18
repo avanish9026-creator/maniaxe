@@ -159,7 +159,7 @@ export function buildModel(prefs, now = new Date()) {
     for (const day of String(v || "").split(",")) if (/^\d{4}-\d{2}-\d{2}$/.test(day)) report.habits[day] = (report.habits[day] || 0) + 1;
   }
 
-  return { profile, notes, tasks, goals, habits, learnNotes, learnSessions, learned, learnedIds,
+  return { profile, plans: arr(prefs,"trakey_organiser","plans_json"), expenses: arr(prefs,"trakey_expenses","entries"), checklist: arr(prefs,"trakey_checklists","lists"), calendar: arr(prefs,"trakey_calendar","events"), notes, tasks, goals, habits, learnNotes, learnSessions, learned, learnedIds,
     challenges, challengesRaw, folders, game, report };
 }
 
@@ -167,6 +167,10 @@ export function buildModel(prefs, now = new Date()) {
 // Each document: { data: base64(gzip(JSON array)), updatedAt, by, count }
 
 export const SYNC_SOURCES = {
+  plans: ["trakey_organiser", "plans_json", "plans"],
+  expenses: ["trakey_expenses", "entries", "expenses"],
+  checklist: ["trakey_checklists", "lists", "checklist"],
+  calendar: ["trakey_calendar", "events", "calendar"],
   notes: ["trakey_notes", "notes_json", "notes"],
   goals: ["trakey_goals", "goals_json", "goals"],
   tasks: ["trakey_tasks", "tasks_json", "tasks"],

@@ -366,3 +366,21 @@ a.btn.scgo { box-sizing: border-box; }
 .chatbox:has(#cChat:not([hidden])) { display: flex; flex-direction: column; height: calc(100dvh - 250px); min-height: 340px; }
 @media (max-width: 899px) { .chatbox:has(#cChat:not([hidden])) { height: calc(100dvh - 340px); } }
 html.has-photo .avatar { background-image: var(--photo); background-size: cover; background-position: center; color: transparent; }
+.msgActions{position:fixed;z-index:99999;background:var(--elev);border:1px solid var(--line);box-shadow:0 10px 36px #0004;border-radius:18px;padding:6px;width:168px}
+.msgActions button,.oGrid button{display:block;color:inherit;background:none;border:none;padding:12px;border-radius:12px;font:inherit;cursor:pointer}
+.msgActions button{text-align:left;width:100%}
+.msgActions button:hover,.oGrid button:hover{background:var(--line)}
+.msgActions button:nth-child(3){color:#ef6262}
+.oBox{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;margin:14px 0;overflow-wrap:anywhere}
+.oLine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.oLine>:first-child{flex:1;min-width:0}
+.oGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px}
+.oGrid button{padding:11px 0;position:relative}
+.oGrid button.mark:after{content:"";position:absolute;bottom:4px;left:47%;background:currentColor;width:5px;height:5px;border-radius:50%}
+.oGrid button.active{background:var(--blue);color:var(--on-blue)}
+.oBox progress,.oBox input{accent-color:var(--blue)}
+.oBox progress{width:100%;height:7px}
+.oBox small,.oGrid small{color:var(--sub)}
+.oBox input[type=checkbox]{width:19px;height:19px;vertical-align:middle;margin-right:10px}
+.oBox label{cursor:pointer}
+.oLine input[type=month],dialog input[type=time]{color:inherit;background:var(--elev);padding:10px;border:1px solid var(--line);border-radius:14px;max-width:100%}

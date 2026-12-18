@@ -33,6 +33,7 @@ function store(mode, work) {
 const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete("me")).catch(() => {});
 
 async function forget() {
+  dismiss(); editor?.close();
   stopLive?.(); stopLive = null;
   key = null; messages = []; remembered = false; setToken(null);
   $("cList").replaceChildren();
@@ -47,7 +48,7 @@ export async function mount(root, firebaseAuth) {
       <button class="btn" id="cConnect">Connect Google Drive</button>
       <div id="cUnlock" hidden><input id="cPw" type="password" placeholder="Backup password" autocomplete="off">
         <label class="m"><input id="cKeep" type="checkbox" checked> Keep unlocked on this computer</label><br><button class="btn" id="cOpen">Open chat</button></div>
-      <div id="cChat" hidden><input id="cQ" type="search" placeholder="Search messages"><div id="cList"></div>
+      <div id="cChat" hidden><small>Right-click or hold a message for actions</small><input id="cQ" type="search" placeholder="Search messages"><div id="cList"></div>
         <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend">Send</button></div></div>
     </div>
     <button class="mini" id="cMore" hidden>Refresh from Google Drive</button> <button class="mini" id="cForget" hidden>Lock and forget this computer</button>`;
@@ -66,8 +67,8 @@ export async function mount(root, firebaseAuth) {
   const saved = await store("readonly", (s) => s.get("me")).catch(() => null);
   if (saved?.uid === auth.currentUser?.uid) { key = saved.key; remembered = true; }
   screen();
+  if (key && await loadCache()) { show(); toEnd(); say(`${messages.filter(m=>!m.d).length} messages · saved on this computer`); }
   listen();
-  if (key && await loadCache()) { show(); toEnd(); say(`${messages.length} messages · saved on this computer`); }
   if (token && key) await run(load);
   else if (key) { if (!messages.length) say("Live messages are on. Tap Refresh from Google Drive to load older ones."); }
   else say(token ? "Enter your My Chat backup password." : "Connect Google Drive to open your chat.");
@@ -85,7 +86,7 @@ const cacheSoon = () => { clearTimeout(cacheTimer); cacheTimer = setTimeout(save
 async function loadCache() {
   const c = await store("readonly", (s) => s.get(CACHE)).catch(() => null);
   if (!c || c.uid !== auth.currentUser?.uid || !key || !c.lines?.length) return false;
-  messages = (await readIndex(key, new TextEncoder().encode(c.lines.join("\n")), true)).filter((m) => !m.d);
+  messages = (await readIndex(key, new TextEncoder().encode(c.lines.join("\n")), true));
   return messages.length > 0;
 }
 
@@ -122,13 +123,13 @@ async function load() {
   const waiting = [];
   for (const f of files.filter((f) => f.name.startsWith("chat_web_"))) waiting.push(...await readIndex(key, await get(f)));
   for (const i of named("chat_index.bin")) {
-    const list = await readIndex(key, await get(i));
+    const list = await readIndex(key, await get(i), true);
     if (!list.length) continue;
     const have = new Set(list.map((m) => m.id));
     const live = messages;
     messages = [...list, ...waiting.filter((m) => !have.has(m.id)).map((m) => ({ ...m, waiting: true }))].sort((a, b) => a.ts - b.ts);
     merge(live); listen();
-    say(`${messages.length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
+    say(`${messages.filter(m=>!m.d).length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
     screen(); show(); toEnd(); cacheSoon();
     return;
   }
@@ -141,15 +142,16 @@ let stopLive = null;
 function merge(list) {
   const map = new Map(messages.map((m) => [m.id, m]));
   for (const m of list) { const old = map.get(m.id); if (!old || (m.u ?? m.ts) >= (old.u ?? old.ts)) map.set(m.id, m); }
-  messages = [...map.values()].filter((m) => !m.d).sort((a, b) => a.ts - b.ts);
+  messages = [...map.values()].sort((a, b) => a.ts - b.ts);
 }
 function listen() {
   if (stopLive || !key) return;
   stopLive = onSnapshot(query(liveBox(), where("t", ">", Date.now() - 7 * 864e5)), async (snap) => {
-    const changed = snap.docChanges().filter((c) => c.type !== "removed").map((c) => c.doc.data().d);
+    const changed = snap.docChanges().filter((c) => c.type !== "removed" && !c.doc.metadata.hasPendingWrites).map((c) => c.doc.data().d);
     if (!changed.length || !key) return;
     merge(await readIndex(key, new TextEncoder().encode(changed.join("\n")), true));
-    show(); toEnd(); cacheSoon();
+    const l=$("cList"), bottom=l.scrollHeight-l.scrollTop-l.clientHeight<70;
+    show(); if(bottom) toEnd(); cacheSoon();
   }, (e) => { stopLive = null; say("Live messages are off: " + e.message); });
 }
 // the list scrolls inside its own box, so the newest message always sits just above the text box
@@ -186,13 +188,17 @@ async function unlock() {
 
 async function send() {
   const x = $("cText").value.trim();
-  if (!x) return;
+  if (!x || $("cSend").disabled) return;
   $("cSend").disabled = true;
   try {
     const now = Date.now(), m = { id: now, ts: now, k: "text", x, u: now };
+    const sessionKey=key, ref=doc(liveBox(), String(now));
     const d = await sealLine(key, m);
-    // not awaited: Firestore shows it at once and sends it when the network allows
-    setDoc(doc(liveBox(), String(now)), { d, t: now }).catch((e) => say("Not sent: " + e.message));
+    if(key!==sessionKey)return;
+    // Update after acknowledgement so rejected writes never enter the sealed cache.
+    await setDoc(ref, { d, t: now });
+    if(key!==sessionKey)return;
+    merge([m]); if ($("cText").value.trim() !== x) {show(); cacheSoon(); return;}
     $("cText").value = ""; $("cText").style.height = "";
     show(); toEnd(); cacheSoon();
   } finally { $("cSend").disabled = false; }
@@ -242,9 +248,7 @@ function body(m) {
       if (i % 2 === 0) return t.append(part);
       const a = el("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; t.append(a);
     });
-    const c = el("button", "copy", "Copy");
-    c.onclick = () => navigator.clipboard.writeText(m.x).then(() => { c.textContent = "Copied"; setTimeout(() => { c.textContent = "Copy"; }, 1500); });
-    box.append(t, c);
+    box.append(t);
   }
   return box;
 }
@@ -255,6 +259,7 @@ function show() {
   let day = "";
   const out = [];
   for (const m of messages) {
+    if (m.d) continue;
     if (q && (m.sc || !`${m.x} ${m.n}`.toLowerCase().includes(q))) continue;
     const when = new Date(m.ts), d = when.toDateString();
     if (d !== day) out.push(el("span", "day", (day = d)));
@@ -265,7 +270,74 @@ function show() {
       row.append(b);
     } else row.append(body(m));
     row.append(el("small", "", [m.waiting ? "Waiting for phone" : "", m.p ? "Pinned" : "", m.e ? "Edited" : "", when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")));
+    if (!m.sc) bindMenu(row,m);
     out.push(row);
   }
   $("cList").replaceChildren(...out);
+}
+
+let menu,editor;
+function dismiss(){menu?.remove();menu=null}
+document.addEventListener("pointerdown",e=>{if(!menu?.contains(e.target)) dismiss()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape") dismiss()});
+window.addEventListener("hashchange",()=>{dismiss();editor?.close()});
+window.addEventListener("scroll",dismiss,true);
+function bindMenu(row,m){
+  row.tabIndex=0;
+  let timer;
+  const open=(x,y)=>{
+    clearTimeout(timer);
+    dismiss();
+    if(!row.isConnected || !key)return;
+    menu=el("div","msgActions");
+    const item=(label,fn)=>{
+      const b=el("button","",label);
+      b.onclick=()=>{dismiss();run(fn)};
+      menu.append(b);
+    };
+    if(m.x||m.n)item(m.x?"Copy":"Copy filename",async()=>{
+      await navigator.clipboard.writeText(m.x||m.n);say("Copied");
+    });
+    if(m.k==="text"&&!m.f){
+      item("Edit",()=>changeMessage(m,false));
+      item("Delete",()=>changeMessage(m,true));
+    }
+    if(!menu.childElementCount)return dismiss();
+    document.body.append(menu);
+    menu.style.left=Math.max(6,Math.min(x,innerWidth-menu.offsetWidth-8))+"px";
+    menu.style.top=Math.max(6,Math.min(y,innerHeight-menu.offsetHeight-8))+"px";
+    menu.firstChild.focus({preventScroll:true});
+  };
+  row.oncontextmenu=e=>{e.preventDefault();open(e.clientX,e.clientY)};
+  row.onkeydown=e=>{if(e.key==="ContextMenu"||e.shiftKey&&e.key==="F10"){
+    e.preventDefault();const r=row.getBoundingClientRect();open(r.left,r.top);
+  }};
+  row.onpointerdown=e=>{if(e.pointerType==="touch")timer=setTimeout(()=>open(e.clientX,e.clientY),500)};
+  row.onpointermove=row.onpointerup=row.onpointercancel=()=>clearTimeout(timer);
+}
+function changeMessage(m,del){
+  const dialog=editor=el("dialog");
+  dialog.innerHTML='<form><h3></h3><textarea required></textarea><div class="oLine"><button type="button" class="mini">Cancel</button><button class="btn"></button></div></form>';
+  const [title,input,cancel,save]=dialog.querySelectorAll("h3,textarea,button");
+  title.textContent=del?"Delete this message from My Chat?":"Edit message";
+  input.value=m.x||"";input.hidden=input.disabled=del;
+  save.textContent=del?"Delete":"Save";
+  cancel.onclick=()=>dialog.close();
+  dialog.onclose=()=>dialog.remove();
+  dialog.onsubmit=async e=>{
+    e.preventDefault();
+    if(!del&&!input.value.trim())return input.focus();
+    if(!messages.includes(m)){dialog.close();return say("Message changed. Open it again.")}
+    save.disabled=cancel.disabled=true;
+    try{
+      const u=Math.max(Date.now(),(m.u||m.ts)+1),ref=doc(liveBox(),String(m.id));
+      const next={...m,u,...(del?{d:u,x:""}:{x:input.value.trim(),e:1})};
+      delete next.waiting;
+      const d=await sealLine(key,next);
+      await setDoc(ref,{d,t:u});
+      if(!key||!dialog.isConnected)return;
+      merge([next]);show();cacheSoon();dialog.close();say(del?"Message deleted":"Changes saved");
+    }catch(err){save.disabled=cancel.disabled=false;alert("Could not save. "+err.message)}
+  };
+  document.body.append(dialog);dialog.showModal();
 }

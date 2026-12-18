@@ -68,6 +68,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signI
 import { getFirestore, doc, getDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ssoSignIn, clearHandoff, goLogin, goLogout } from "../js/sso.js";
 // core.js is loaded after sign-in (see load), so the Sign-in button works even if core.js is missing.
+import {organiser} from "./organise.js";
 let gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw;
 let L = null;                                   // learn.js, loaded after sign-in
 let Q = null, S = null;                         // qimport.js (question import) and scan.js (Scan with AI), loaded after sign-in
@@ -221,7 +222,7 @@ async function load(user) {
       prefs = decodePrefs(d.prefs || {});     // old schema 3 backups
     }
     M = buildModel(prefs);
-    M.base = { notes: M.notes, tasks: M.tasks, learnNotes: M.learnNotes };
+    M.base = { ...M, notes: M.notes, tasks: M.tasks, learnNotes: M.learnNotes };
     backupMeta = { at: d.updatedAt?.toMillis?.() || 0, email: user.email };
   } catch (e) {
     M = null; backupMeta = null;
@@ -233,8 +234,9 @@ async function load(user) {
   applyLive();
 }
 
-const FEATURES = ["notes", "goals", "tasks", "questions", "learn"];
-const MODEL_KEY = { notes: "notes", goals: "goals", tasks: "tasks", questions: "folders", learn: "learnNotes" };
+const FEATURES = [ "calendar","checklist","expenses","plans","notes", "goals", "tasks", "questions", "learn"];
+const syncName = f => (["expenses","plans","checklist"].includes(f) ? "web_" : "sync_") + f;
+const MODEL_KEY = { plans:"plans", checklist:"checklist", expenses:"expenses", calendar:"calendar", notes: "notes", goals: "goals", tasks: "tasks", questions: "folders", learn: "learnNotes" };
 
 function attachLive(user) {
   if (live.uid === user.uid) return;
@@ -243,7 +245,7 @@ function attachLive(user) {
   liveError = "";
   for (const feature of FEATURES) {
     live.seq[feature] = 0;
-    live.unsub.push(onSnapshot(doc(db, "users", user.uid, "backup", "sync_" + feature), async (snap) => {
+    live.unsub.push(onSnapshot(doc(db, "users", user.uid, "backup", syncName(feature)), async (snap) => {
       const n = ++live.seq[feature];
       let arr = null;
       try { arr = snap.exists() ? await unpackSync(snap.data().data) : null; } catch { arr = null; }
@@ -268,7 +270,7 @@ function applyLive() {
 
 /** Change one synced list safely: read it, apply the change, write it back in one transaction. */
 async function mutateSync(feature, change) {
-  const ref = doc(db, "users", auth.currentUser.uid, "backup", "sync_" + feature);
+  const ref = doc(db, "users", auth.currentUser.uid, "backup", syncName(feature));
   try {
     await runTransaction(db, async (tx) => {
       const snap = await tx.get(ref);
@@ -279,6 +281,7 @@ async function mutateSync(feature, change) {
       const prev = snap.exists() ? Number(snap.data().updatedAt || 0) : 0;
       tx.set(ref, { data: packed, updatedAt: Math.max(Date.now(), prev + 1), by: "web", count: next.length }, { merge: true });
     });
+    return true;
   } catch (e) { alert("Could not save: " + (e.code || e.message) + "\nCheck the Firestore rule in README.md."); }
 }
 
@@ -486,9 +489,9 @@ document.addEventListener("click", (e) => {
 
 /* Same structure as the app: 4 main tabs, everything else lives inside one of them. */
 const TOP = [["overview", "Home", "home"], ["organise", "Organise", "organise"], ["challenges", "Challenges", "trophy"], ["learn", "Learn", "school"]];
-const PARENT = { chat: "organise", overview: "overview", report: "overview", organise: "organise", notes: "organise", tasks: "organise", goals: "organise", habits: "organise",
+const PARENT = { plans: "organise", checklist: "organise", expenses: "organise", calendar: "organise", chat: "organise", overview: "overview", report: "overview", organise: "organise", notes: "organise", tasks: "organise", goals: "organise", habits: "organise",
   challenges: "challenges", exam: "challenges", questions: "challenges", games: "challenges", learn: "learn" };
-const BACK = { chat: ["organise", "Organise"], report: ["overview", "Home"], notes: ["organise", "Organise"], tasks: ["organise", "Organise"], goals: ["organise", "Organise"], habits: ["organise", "Organise"],
+const BACK = { plans: ["organise","Organise"], checklist: ["organise","Organise"], expenses: ["organise","Organise"], calendar: ["organise","Organise"], chat: ["organise", "Organise"], report: ["overview", "Home"], notes: ["organise", "Organise"], tasks: ["organise", "Organise"], goals: ["organise", "Organise"], habits: ["organise", "Organise"],
   exam: ["challenges", "Challenges"], questions: ["challenges", "Challenges"], games: ["challenges", "Challenges"] };
 const routeOf = () => { const t = location.hash.slice(1); return PARENT[t] ? t : "overview"; };
 
@@ -549,8 +552,8 @@ function render() {
     <div class="side-actions"><button class="mini" data-shell="refresh" title="Refresh">${ICON.refresh}Refresh</button><button class="mini" data-shell="theme" title="Switch theme">${themeBtnIcon()}Theme</button></div>`;
   $("bar").innerHTML = `<div class="card-bar">${navItems(false)}</div>`;
 
-  const editable = ["notes", "tasks", "learn", "questions"].includes(tab);
-  const syncedTab = ["notes", "goals", "tasks", "questions", "learn"].includes(tab);
+  const editable = ["calendar", "notes", "tasks", "learn", "questions"].includes(tab);
+  const syncedTab = ["calendar", "notes", "goals", "tasks", "questions", "learn"].includes(tab);
   const hasLive = syncedTab && live.docs[tab];
   const liveTime = live.lastAt ? fmtDT(live.lastAt) : "";
   const warn = !!liveError || (!hasLive && !live.lastAt);
@@ -575,7 +578,7 @@ function render() {
   if (!M) return;
   // My Chat has its own box that is never redrawn by live sync, so it keeps its place.
   const inChat = tab === "chat";
-  v.hidden = $("banner").hidden = inChat;
+  v.hidden = inChat; $("banner").hidden = inChat || (!liveError && ["plans","expenses","checklist"].includes(tab));
   $("chatview").hidden = !inChat;
   if (inChat) {
     chatReady ||= import("./chat.js").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
@@ -585,6 +588,7 @@ function render() {
   const screen = [tab, ln.sid, ln.tid, ln.mode, !!ln.result].join("|");
   v.classList.toggle("enter", screen !== lastScreen);
   lastScreen = screen;
+  if (["calendar","checklist","expenses","plans"].includes(tab)) return organiser(v,tab,M[tab],mutateSync,esc,head,auth);
   v.innerHTML = ({ overview, organise, notes, tasks, goals, habits, learn: learnPage, challenges, questions, exam: examView, games, report: reportView }[tab] || overview)();
   wire();
 }
@@ -689,10 +693,10 @@ function overview() {
 const tile = (href, label, title, icon) => `<a class="tile" href="#${href}"><div class="badge">${ICON[icon]}</div><div><small>${label}</small><b>${title}</b></div></a>`;
 function organise() {
   const done = M.habits.filter((h) => h.done).length;
-  return head("Organise", "Your notes, goals, tasks and habits, in sync with the app.") +
+  return head("Organise", "Manage your day, lists and spending.") +
     `<div class="tiles">${tile("notes", `${M.notes.length} saved`, "Notes", "notes")}${tile("goals", `${M.goals.filter((g) => g.status !== "Completed").length} active`, "Goals", "goals")}` +
     `${tile("tasks", `${M.tasks.filter((t) => !t.completed).length} pending`, "Tasks", "tasks")}${tile("habits", `${done} of ${M.habits.length} done`, "Habits", "habits")}` +
-    `${tile("report", "Weekly &amp; monthly", "Report", "report")}<a class="tile" href="#chat" style="text-decoration:none;color:inherit"><b>My Chat</b><br><span>Read your backup</span></a></div>`;
+    `${tile("calendar", "Events & repeats", "Calendar", "clock")}${tile("expenses", "Monthly spending", "Expenses", "report")}${tile("checklist", "Lists & progress", "Checklist", "tasks")}${tile("plans", "Daily plans", "Plan your day", "folder")}${tile("report", "Weekly &amp; monthly", "Report", "report")}<a class="tile" href="#chat" style="text-decoration:none;color:inherit"><b>My Chat</b><br><span>Encrypted messages</span></a></div>`;
 }
 
 function notes() {
