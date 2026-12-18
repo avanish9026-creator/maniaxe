@@ -1,4 +1,5 @@
 // Profile and app settings. Edits the same small cloud record the phone syncs (users/{uid}/backup/sync_settings).
+import { avatarSvgUrl, AVATAR_COUNT } from "./avatars.js";
 import { getFirestore, doc, runTransaction, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const ACCENTS = ["Sky blue", "Mint", "Violet", "Pink", "Orange", "Yellow", "Coral", "Teal", "White", "Red", "Gold", "Indigo"];
@@ -55,13 +56,22 @@ function paint(data) {
   document.documentElement.style.setProperty("--photo", data ? `url("${data}")` : "none");
   document.documentElement.classList.toggle("has-photo", !!data);
 }
-let stopPhoto = null;
-// Live: a photo picked on the phone appears here without reloading.
-export async function showPhoto(app, uid) {
-  if (stopPhoto) { stopPhoto(); stopPhoto = null; }
+let stops = [];
+// What the circle shows, in this order: the Trakey avatar chosen in the app, a photo picked from the phone's gallery,
+// the Google account photo, and otherwise just the first letter of the name (the page draws that itself).
+export async function showPhoto(app, uid, user) {
+  stops.forEach((f) => f()); stops = [];
   if (!uid) return paint("");
-  stopPhoto = onSnapshot(photoRef(app, uid), (snap) => {
+  const db = getFirestore(app), now = { avatar: 0, photo: "", google: user?.photoURL || "" };
+  const apply = () => paint(now.avatar >= 1 && now.avatar <= AVATAR_COUNT ? avatarSvgUrl(now.avatar) : now.photo || now.google);
+  apply();
+  stops.push(onSnapshot(photoRef(app, uid), (snap) => {
     const data = snap.data()?.data || "";
-    paint(data.startsWith("data:image/jpeg;base64,") ? data : "");
-  }, (e) => console.warn(e));
+    now.photo = data.startsWith("data:image/jpeg;base64,") ? data : "";
+    apply();
+  }, (e) => console.warn(e)));
+  stops.push(onSnapshot(doc(db, "users", uid, "backup", "sync_settings"), (snap) => {
+    try { now.avatar = Number(JSON.parse(snap.data()?.data || "{}").trakey_profile?.avatar_id?.v) || 0; } catch { now.avatar = 0; }
+    apply();
+  }, (e) => console.warn(e)));
 }

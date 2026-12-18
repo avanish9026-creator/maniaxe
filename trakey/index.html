@@ -132,7 +132,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-onAuthStateChanged(auth, (u) => import("./settings.js").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null)).catch(console.warn));
+onAuthStateChanged(auth, (u) => import("./settings.js").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null, u)).catch(console.warn));
 
 let X = null;                                   // exam.js, loaded after sign-in
 let RP = null, rpMonthly = false;               // report.js: Weekly / monthly report

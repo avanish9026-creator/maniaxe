@@ -352,12 +352,17 @@ a.btn.scgo { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .chatbox { border: 1px solid var(--line); border-radius: 28px; padding: 16px; margin: 8px 0 12px; background-color: color-mix(in srgb, var(--blue) 5%, var(--bg)); background-image: radial-gradient(color-mix(in srgb, var(--blue) 30%, transparent) 1.2px, transparent 1.3px), repeating-linear-gradient(45deg, transparent 0 34px, color-mix(in srgb, var(--blue) 8%, transparent) 34px 35px); background-size: 22px 22px, auto; }
 .chatbox input[type=password], .chatbox input[type=search], .chatbox textarea { width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 6px 0; }
-#cList { display: flex; flex-direction: column; gap: 8px; }
+#cList { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px; }
 .msg { align-self: flex-end; max-width: 80%; background: color-mix(in srgb, var(--blue) 18%, var(--card)); border: 1px solid var(--line); border-radius: 20px 20px 6px 20px; padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .msg a { color: var(--blue-ink); text-decoration: underline; }
 .msg img { display: block; max-width: 100%; max-height: 360px; border-radius: 12px; }
 .msg small, .day { display: block; color: var(--sub); font-size: 12px; }
 .day { align-self: center; margin-top: 10px; background: var(--card); padding: 3px 12px; border-radius: 99px; }
 .copy { background: none; border: 0; padding: 4px 0 0; color: var(--blue-ink); font-size: 12px; }
-.send { display: flex; gap: 8px; align-items: center; position: sticky; bottom: 90px; margin-top: 10px; }
+.send { display: flex; gap: 8px; align-items: flex-end; flex: none; margin-top: 10px; }
+.send textarea { margin: 0 !important; resize: none; max-height: 120px; }
+#cChat { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* once the chat is open it is one fixed box: search on top, messages scrolling in the middle, text box at the bottom */
+.chatbox:has(#cChat:not([hidden])) { display: flex; flex-direction: column; height: calc(100dvh - 250px); min-height: 340px; }
+@media (max-width: 899px) { .chatbox:has(#cChat:not([hidden])) { height: calc(100dvh - 340px); } }
 html.has-photo .avatar { background-image: var(--photo); background-size: cover; background-position: center; color: transparent; }

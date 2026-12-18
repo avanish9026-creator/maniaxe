@@ -3,11 +3,19 @@ import { GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from 
 import { getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { openKeyBlob, readIndex, readFile, sealLine } from "./chat-crypto.js";
 
-const API = "https://www.googleapis.com/drive/v3/files", TOKEN = "trakey_chat_token";
+const API = "https://www.googleapis.com/drive/v3/files", TOKEN = "trakey_chat_token", CACHE = "msgs";
 const $ = (id) => document.getElementById(id);
 const say = (s) => { $("cStatus").textContent = s; };
 const decode = (b) => new TextDecoder().decode(b);
-let auth, token = sessionStorage.getItem(TOKEN), files = [], key = null, messages = [];
+let auth, token = null, files = [], key = null, messages = [], remembered = false, cacheTimer = 0;
+// Google gives a one-hour Drive pass. It is kept on this computer, so Connect is asked once and not on every visit.
+const readToken = () => {
+  try { const o = JSON.parse(localStorage.getItem(TOKEN) || "null"); return o && o.exp > Date.now() && o.uid === auth.currentUser?.uid ? o.t : null; } catch { return null; }
+};
+const setToken = (t, exp) => {
+  token = t;
+  try { t ? localStorage.setItem(TOKEN, JSON.stringify({ t, exp, uid: auth.currentUser.uid })) : localStorage.removeItem(TOKEN); } catch { /* storage blocked: the pass lasts until the page closes */ }
+};
 
 // The unlocked key is kept as a non-exportable CryptoKey, so the password is typed once per computer.
 function store(mode, work) {
@@ -26,10 +34,10 @@ const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete(
 
 async function forget() {
   stopLive?.(); stopLive = null;
-  key = null; messages = []; token = null;
-  sessionStorage.removeItem(TOKEN);
+  key = null; messages = []; remembered = false; setToken(null);
   $("cList").replaceChildren();
   await remember(null);
+  await store("readwrite", (s) => s.delete(CACHE)).catch(() => {});
 }
 
 export async function mount(root, firebaseAuth) {
@@ -42,8 +50,10 @@ export async function mount(root, firebaseAuth) {
       <div id="cChat" hidden><input id="cQ" type="search" placeholder="Search messages"><div id="cList"></div>
         <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend">Send</button></div></div>
     </div>
-    <button class="mini" id="cForget" hidden>Lock and forget this computer</button>`;
+    <button class="mini" id="cMore" hidden>Refresh from Google Drive</button> <button class="mini" id="cForget" hidden>Lock and forget this computer</button>`;
   $("cConnect").onclick = () => run(connect);
+  $("cMore").onclick = () => run(connect);
+  $("cText").oninput = (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px"; };
   $("cOpen").onclick = () => run(unlock);
   $("cPw").onkeydown = (e) => { if (e.key === "Enter") run(unlock); };
   $("cQ").oninput = () => show();
@@ -52,17 +62,37 @@ export async function mount(root, firebaseAuth) {
   $("cForget").onclick = async () => { await forget(); screen(); say("Locked."); };
   onAuthStateChanged(auth, (u) => { if (!u) forget(); });
 
+  token = readToken();
   const saved = await store("readonly", (s) => s.get("me")).catch(() => null);
-  if (saved?.uid === auth.currentUser?.uid) key = saved.key;
+  if (saved?.uid === auth.currentUser?.uid) { key = saved.key; remembered = true; }
   screen();
   listen();
+  if (key && await loadCache()) { show(); toEnd(); say(`${messages.length} messages · saved on this computer`); }
   if (token && key) await run(load);
-  else say(key ? "Live messages are on. Connect Google Drive to load older ones." : token ? "Enter your My Chat backup password." : "Connect Google Drive to open your chat.");
+  else if (key) { if (!messages.length) say("Live messages are on. Tap Refresh from Google Drive to load older ones."); }
+  else say(token ? "Enter your My Chat backup password." : "Connect Google Drive to open your chat.");
+}
+
+// the messages are also kept on this computer, sealed with the chat key, so later visits open at once
+async function saveCache() {
+  if (!remembered || !key) return;
+  try {
+    const lines = await Promise.all(messages.map(({ waiting, ...m }) => sealLine(key, m)));
+    await store("readwrite", (s) => s.put({ uid: auth.currentUser.uid, lines }, CACHE));
+  } catch { /* the cache is only a convenience */ }
+}
+const cacheSoon = () => { clearTimeout(cacheTimer); cacheTimer = setTimeout(saveCache, 3000); };
+async function loadCache() {
+  const c = await store("readonly", (s) => s.get(CACHE)).catch(() => null);
+  if (!c || c.uid !== auth.currentUser?.uid || !key || !c.lines?.length) return false;
+  messages = (await readIndex(key, new TextEncoder().encode(c.lines.join("\n")), true)).filter((m) => !m.d);
+  return messages.length > 0;
 }
 
 async function drive(url, init = {}) {
+  if (!token) throw new Error("Connect Google Drive first.");
   const r = await fetch(url, { ...init, headers: { Authorization: "Bearer " + token } });
-  if (r.status === 401) { token = null; sessionStorage.removeItem(TOKEN); screen(); }
+  if (r.status === 401) { setToken(null); screen(); }
   if (!r.ok) throw new Error("Google Drive error " + r.status + (r.status === 401 ? ". Connect Google Drive again." : ""));
   return new Uint8Array(await r.arrayBuffer());
 }
@@ -70,7 +100,8 @@ const get = (f) => drive(`${API}/${f.id}?alt=media`);
 const named = (name) => files.filter((f) => f.name === name); // newest first
 
 const screen = () => {
-  $("cConnect").hidden = !!token;
+  $("cConnect").hidden = !!token || !!key;
+  $("cMore").hidden = !key;
   $("cUnlock").hidden = !token || !!key;
   $("cChat").hidden = !key;
   $("cForget").hidden = !key;
@@ -98,7 +129,7 @@ async function load() {
     messages = [...list, ...waiting.filter((m) => !have.has(m.id)).map((m) => ({ ...m, waiting: true }))].sort((a, b) => a.ts - b.ts);
     merge(live); listen();
     say(`${messages.length} messages · phone backup ${new Date(i.modifiedTime).toLocaleString()}`);
-    screen(); show(); toEnd();
+    screen(); show(); toEnd(); cacheSoon();
     return;
   }
   key = null; await remember(null); screen();
@@ -118,21 +149,27 @@ function listen() {
     const changed = snap.docChanges().filter((c) => c.type !== "removed").map((c) => c.doc.data().d);
     if (!changed.length || !key) return;
     merge(await readIndex(key, new TextEncoder().encode(changed.join("\n")), true));
-    show(); toEnd();
+    show(); toEnd(); cacheSoon();
   }, (e) => { stopLive = null; say("Live messages are off: " + e.message); });
 }
-const toEnd = () => $("cList").lastElementChild?.scrollIntoView({ block: "end" });
+// the list scrolls inside its own box, so the newest message always sits just above the text box
+const toEnd = () => { const l = $("cList"); l.scrollTop = l.scrollHeight; };
 const run = async (job) => { try { await job(); } catch (e) { say(e.message); } };
 
-async function connect() {
+async function getToken() {
+  if (token) return;
   const p = new GoogleAuthProvider();
   p.addScope("https://www.googleapis.com/auth/drive.appdata");
   p.setCustomParameters({ login_hint: auth.currentUser.email });
-  token = GoogleAuthProvider.credentialFromResult(await reauthenticateWithPopup(auth.currentUser, p)).accessToken;
-  sessionStorage.setItem(TOKEN, token);
+  const res = await reauthenticateWithPopup(auth.currentUser, p);
+  setToken(GoogleAuthProvider.credentialFromResult(res).accessToken, Date.now() + ((Number(res._tokenResponse?.oauthExpireIn) || 3600) - 120) * 1000);
   screen();
+}
+async function connect() {
+  await getToken();
   if (key) await load(); else say("Enter your My Chat backup password.");
 }
+const ensure = async () => { await getToken(); if (!files.length) await listFiles(); };
 
 async function unlock() {
   say("Unlocking…");
@@ -142,7 +179,8 @@ async function unlock() {
   }
   if (!key) return say("Could not open the backup. Check the password.");
   $("cPw").value = "";
-  if ($("cKeep").checked) await remember({ uid: auth.currentUser.uid, key });
+  remembered = $("cKeep").checked;
+  if (remembered) await remember({ uid: auth.currentUser.uid, key });
   await load();
 }
 
@@ -155,14 +193,15 @@ async function send() {
     const d = await sealLine(key, m);
     // not awaited: Firestore shows it at once and sends it when the network allows
     setDoc(doc(liveBox(), String(now)), { d, t: now }).catch((e) => say("Not sent: " + e.message));
-    $("cText").value = "";
-    show(); toEnd();
+    $("cText").value = ""; $("cText").style.height = "";
+    show(); toEnd(); cacheSoon();
   } finally { $("cSend").disabled = false; }
 }
 
 const el = (tag, cls, txt) => { const n = document.createElement(tag); n.className = cls || ""; if (txt) n.textContent = txt; return n; };
 
 async function blobOf(m, type) {
+  if (!files.length) await listFiles();
   const f = named("chat_f_" + m.f)[0];
   if (!f) throw new Error("This file is not in the backup.");
   return new Blob(await readFile(key, await get(f)), { type });
@@ -177,11 +216,20 @@ const seen = new IntersectionObserver((list) => list.forEach(async ({ isIntersec
 
 function body(m) {
   const box = el("div");
-  if (m.k === "image") { const img = el("img"); img.alt = m.n || "Photo"; img.msg = m; img.style.minHeight = "120px"; img.onload = () => { img.style.minHeight = ""; }; box.append(img); seen.observe(img); }
+  if (m.k === "image") {
+    const img = el("img"); img.alt = m.n || "Photo"; img.msg = m; img.style.minHeight = "120px"; img.onload = () => { img.style.minHeight = ""; };
+    if (token) { box.append(img); seen.observe(img); }
+    else {
+      const b = el("button", "mini", "Show photo");
+      b.onclick = () => run(async () => { await ensure(); b.replaceWith(img); seen.observe(img); });
+      box.append(b);
+    }
+  }
   if (m.f) {
     const b = el("button", "mini", "Download " + (m.n || "file"));
     b.onclick = async () => {
       try {
+        await ensure();
         const a = el("a"); a.href = URL.createObjectURL(await blobOf(m, "application/octet-stream")); a.download = m.n || "file"; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       } catch (e) { say(e.message); }
