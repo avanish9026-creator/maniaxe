@@ -1,6 +1,6 @@
 // My Chat, shown inside Trakey Web. It stays loaded while you move around the site.
 import { GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { writeBatch, getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { openKeyBlob, readIndex, readFile, sealLine } from "./chat-crypto.js";
 
 const API = "https://www.googleapis.com/drive/v3/files", TOKEN = "trakey_chat_token", CACHE = "msgs";
@@ -33,25 +33,44 @@ function store(mode, work) {
 const remember = (v) => store("readwrite", (s) => v ? s.put(v, "me") : s.delete("me")).catch(() => {});
 
 async function forget() {
-  dismiss(); editor?.close();
+  selected.clear(); dismiss(); editor?.close();
   stopLive?.(); stopLive = null;
   key = null; messages = []; remembered = false; setToken(null);
   $("cList").replaceChildren();
+  $("cQ").value=$("cText").value="";$("cQ").hidden=true;paint();
   await remember(null);
   await store("readwrite", (s) => s.delete(CACHE)).catch(() => {});
 }
 
 export async function mount(root, firebaseAuth) {
   auth = firebaseAuth;
-  root.innerHTML = `<h2>My Chat</h2><p class="sub" id="cStatus" role="status"></p>
+  root.innerHTML = `<header class="chatHead"><a href="#overview" aria-label="Back to Home">‹</a><div class="avatar">T</div><div class="chatWho"><b>My Chat</b><div id="cStatus" tabindex="0" role="status"></div></div>
+    <button id="findChat" class="iconbtn" aria-label="Search messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+    <details id="chatOptions" hidden><summary aria-label="Chat options">⋮</summary><div><button id="cMore">Refresh from Drive</button><button id="cForget">Lock &amp; forget device</button></div></details></header>
     <div class="chatbox">
       <button class="btn" id="cConnect">Connect Google Drive</button>
       <div id="cUnlock" hidden><input id="cPw" type="password" placeholder="Backup password" autocomplete="off">
         <label class="m"><input id="cKeep" type="checkbox" checked> Keep unlocked on this computer</label><br><button class="btn" id="cOpen">Open chat</button></div>
-      <div id="cChat" hidden><small>Right-click or hold a message for actions</small><input id="cQ" type="search" placeholder="Search messages"><div id="cList"></div>
+      <div id="cChat" hidden><input hidden id="cQ" type="search" placeholder="Search messages"><div hidden id="bulk"><b id="countPicked"></b><button id="copyMany" class="mini">Copy</button><button id="delMany" class="mini">Delete</button><button id="unpick" aria-label="Clear selection" class="mini">✕</button></div><div id="cList"></div>
         <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend">Send</button></div></div>
     </div>
-    <button class="mini" id="cMore" hidden>Refresh from Google Drive</button> <button class="mini" id="cForget" hidden>Lock and forget this computer</button>`;
+    `;
+  $("findChat").onclick=()=>{
+    const q=$("cQ");q.hidden=!q.hidden;
+    if(q.hidden){q.value="";show();toEnd()}else q.focus();
+  };
+  $("cQ").onkeydown=e=>{if(e.key==="Escape")$("findChat").click()};
+  document.addEventListener("click",e=>{if(!e.target.closest("#chatOptions summary"))$("chatOptions").open=false});
+  $("copyMany").onclick=()=>run(async()=>{
+    await navigator.clipboard.writeText(picked().map(m=>m.x).join("\n"));
+    clearPick();say("Messages copied");
+  });
+  $("delMany").onclick=()=>run(deletePicked);
+  $("unpick").onclick=clearPick;
+  window.addEventListener("hashchange",()=>{clearPick();$("chatOptions").open=false});
+  window.visualViewport?.addEventListener("resize",fit);
+  window.visualViewport?.addEventListener("scroll",fit);
+  fit();
   $("cConnect").onclick = () => run(connect);
   $("cMore").onclick = () => run(connect);
   $("cText").oninput = (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px"; };
@@ -102,6 +121,7 @@ const named = (name) => files.filter((f) => f.name === name); // newest first
 
 const screen = () => {
   $("cConnect").hidden = !!token || !!key;
+  $("findChat").hidden=$("chatOptions").hidden=!key;
   $("cMore").hidden = !key;
   $("cUnlock").hidden = !token || !!key;
   $("cChat").hidden = !key;
@@ -149,7 +169,9 @@ function listen() {
   stopLive = onSnapshot(query(liveBox(), where("t", ">", Date.now() - 7 * 864e5)), async (snap) => {
     const changed = snap.docChanges().filter((c) => c.type !== "removed" && !c.doc.metadata.hasPendingWrites).map((c) => c.doc.data().d);
     if (!changed.length || !key) return;
-    merge(await readIndex(key, new TextEncoder().encode(changed.join("\n")), true));
+    const session=key, updates=await readIndex(session,new TextEncoder().encode(changed.join("\n")),true);
+    if(key!==session)return;
+    merge(updates);
     const l=$("cList"), bottom=l.scrollHeight-l.scrollTop-l.clientHeight<70;
     show(); if(bottom) toEnd(); cacheSoon();
   }, (e) => { stopLive = null; say("Live messages are off: " + e.message); });
@@ -271,15 +293,27 @@ function show() {
     } else row.append(body(m));
     row.append(el("small", "", [m.waiting ? "Waiting for phone" : "", m.p ? "Pinned" : "", m.e ? "Edited" : "", when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")));
     if (!m.sc) bindMenu(row,m);
+    if(eligible(m)){
+      row.mid=m.id;
+      row.addEventListener("click",e=>{
+        if(!selected.size)return;
+        e.stopPropagation();e.preventDefault();
+        if(Date.now()>ignoreTap)toggle(m.id);
+      },true);
+      row.addEventListener("keydown",e=>{if(selected.size&&[" ","Enter"].includes(e.key)){e.preventDefault();toggle(m.id)}});
+    }
     out.push(row);
   }
+  for(const img of $("cList").querySelectorAll("img"))if(img.src.startsWith("blob:"))URL.revokeObjectURL(img.src);
   $("cList").replaceChildren(...out);
+  if(!out.length)$("cList").append(el("span","day",q?"No matches":"Send yourself a message"));
+  paint();
 }
 
 let menu,editor;
 function dismiss(){menu?.remove();menu=null}
 document.addEventListener("pointerdown",e=>{if(!menu?.contains(e.target)) dismiss()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape") dismiss()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menu)dismiss();else clearPick()}});
 window.addEventListener("hashchange",()=>{dismiss();editor?.close()});
 window.addEventListener("scroll",dismiss,true);
 function bindMenu(row,m){
@@ -299,6 +333,7 @@ function bindMenu(row,m){
       await navigator.clipboard.writeText(m.x||m.n);say("Copied");
     });
     if(m.k==="text"&&!m.f){
+      item(selected.has(m.id)?"Deselect":"Select",()=>toggle(m.id));
       item("Edit",()=>changeMessage(m,false));
       item("Delete",()=>changeMessage(m,true));
     }
@@ -312,7 +347,7 @@ function bindMenu(row,m){
   row.onkeydown=e=>{if(e.key==="ContextMenu"||e.shiftKey&&e.key==="F10"){
     e.preventDefault();const r=row.getBoundingClientRect();open(r.left,r.top);
   }};
-  row.onpointerdown=e=>{if(e.pointerType==="touch")timer=setTimeout(()=>open(e.clientX,e.clientY),500)};
+  row.onpointerdown=e=>{if(e.pointerType==="touch")timer=setTimeout(()=>{ignoreTap=Date.now()+450;open(e.clientX,e.clientY)},450)};
   row.onpointermove=row.onpointerup=row.onpointercancel=()=>clearTimeout(timer);
 }
 function changeMessage(m,del){
@@ -340,4 +375,54 @@ function changeMessage(m,del){
     }catch(err){save.disabled=cancel.disabled=false;alert("Could not save. "+err.message)}
   };
   document.body.append(dialog);dialog.showModal();
+}
+
+const selected=new Set();
+let ignoreTap=0;
+const eligible=m=>!m.d&&!m.sc&&!m.f&&m.k==="text";
+const picked=()=>messages.filter(m=>eligible(m)&&selected.has(m.id));
+function fit(){
+  const vp=window.visualViewport;
+  if(!vp)return;
+  $("chatview").style.setProperty("--chatH",vp.height+"px");
+  $("chatview").style.setProperty("--chatY",vp.offsetTop+"px");
+}
+function clearPick(){selected.clear();paint()}
+function toggle(id){
+  if(selected.has(id))selected.delete(id);
+  else if(selected.size<100)selected.add(id);
+  else say("Select up to 100 messages");
+  paint();
+}
+function paint(){
+  if(selected.size){
+    const valid=new Set(picked().map(m=>m.id));
+    for(const id of selected)if(!valid.has(id))selected.delete(id);
+  }
+  const list=$("cList"),nearEnd=list.scrollHeight-list.clientHeight-list.scrollTop<10;
+  $("bulk").hidden=!selected.size;
+  if(nearEnd)toEnd();
+  $("countPicked").textContent=selected.size+" selected";
+  $("cList").classList.toggle("picking",!!selected.size);
+  for(const row of $("cList").children)if(row.mid!=null){
+    row.classList.toggle("pickable",!!selected.size);
+    row.classList.toggle("chosen",selected.has(row.mid));
+  }
+}
+async function deletePicked(){
+  const list=picked(),session=key;
+  if(!list.length||!confirm("Delete "+list.length+" selected messages from My Chat?"))return;
+  const batch=writeBatch(getFirestore(auth.app)),box=liveBox();
+  $("delMany").disabled=true;
+  try{
+    const updates=list.map(m=>{
+      const u=Math.max(Date.now(),(m.u||m.ts)+1);
+      return {...m,x:"",u,d:u};
+    });
+    for(const m of updates)batch.set(doc(box,String(m.id)),{d:await sealLine(session,m),t:m.u});
+    if(key!==session||list.some(m=>!messages.includes(m)))throw Error("Messages changed. Review your selection.");
+    await batch.commit();
+    if(key!==session)return;
+    selected.clear();merge(updates);show();cacheSoon();say(list.length+" deleted");
+  }finally{$("delMany").disabled=false}
 }

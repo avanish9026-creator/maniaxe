@@ -1,3 +1,4 @@
+import {speakerButton,readerPanel} from "./reader.js";
 // Trakey Web: Learn. Same structure as the Learn screen in the Trakey app:
 //   Subject  ->  Topic  ->  Card (front / back)  ->  Practice
 // Pure logic + HTML builders. No Firebase and no DOM access in here (index.html wires the events),
@@ -219,7 +220,7 @@ export function learnHTML(ctx) {
     `<div class="btnrow" style="margin:0"><button class="mini" data-ln="scan">✦ Scan with AI</button><button class="btn" data-ln="add">+ Add card</button></div>`) + searchBox +
     `<div class="card" style="padding:22px;margin-bottom:14px"><div class="m">Learned</div><div style="font-size:52px;font-weight:800;line-height:1.1">${pctOf(got, total)}%</div>
       <div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${stat(got, "Cards learned")}${stat(sessions.length, "Practice")}${stat(pctOf(right, answered) + "%", "Accuracy")}</div>
-      <div class="m" style="margin-top:10px">Learned marks and practice scores come from your phone's last backup.</div></div>
+      <div class="m" style="margin-top:10px">Phone backup plus progress on this browser.</div></div>
     <div class="list">${subjects.map((s) => progressRow(`data-ln="open" data-sid="${esc(s.id)}"`, s.icon, esc(s.title), `${s.topics.length} topics`,
       s.topics.reduce((n, t) => n + t.items.filter((i) => learned.has(i.id)).length, 0), s.topics.reduce((n, t) => n + t.items.length, 0))).join("")}</div>`;
 }
@@ -237,11 +238,20 @@ function topicHTML(ctx, subject, topic) {
   const got = items.filter((i) => learned.has(i.id)).length;
   const actions = `<div class="btnrow" style="margin:0">${practicable(topic) ? `<button class="mini" data-ln="practice">▶ Practice</button>` : ""}<button class="mini" data-ln="scan">✦ Scan with AI</button><button class="btn" data-ln="add">+ Add card</button></div>`;
   let body;
-  if (ln.mode === 1) {
+  if(ln.mode===2){
+    body='<div class="scrollDeck">'+order.map((i,n)=>`<article class="scrollPage">
+      <button type="button" class="scrollFace" data-flip-scroll aria-expanded="false">
+        <small>${n+1} / ${order.length}</small>
+        <span class="ffront">${esc(i.front)}</span><span class="fhint">Tap to show the answer</span>
+        <span class="fback" hidden>${esc(i.back)}</span>
+      </button>
+      <div class="scrollActions">${speakerButton(n)}<button class="mini" data-ln="got" data-id="${esc(i.id)}">${learned.has(i.id)?"✓ Learned":"Got it"}</button></div>
+    </article>`).join("")+"</div>";
+  }else if (ln.mode === 1) {
     const twoCol = topic.listView || items.length > 40;
-    body = `<div class="list">${items.map((i) => `<div class="card lcard ${learned.has(i.id) ? "got" : ""}">
+    body = `<div class="list">${items.map((i,n) => `<div class="card lcard ${learned.has(i.id) ? "got" : ""}">
       ${twoCol ? `<div class="row"><div class="t" style="flex:.42">${esc(i.front)}</div><div style="flex:.58;color:var(--blue);font-weight:600;overflow-wrap:anywhere">${esc(i.back)}</div>` : `<div class="row"><div class="grow"><div class="t">${esc(i.front)}</div><div class="m note">${esc(i.back)}</div></div>`}
-      ${learned.has(i.id) ? '<span class="pill ok">✓</span>' : ""}
+      ${speakerButton(n)}<button class="mini" data-ln="got" data-id="${esc(i.id)}">${learned.has(i.id)?"✓":"Got it"}</button>
       ${i.mine ? `<button class="mini" data-ln="edit" data-id="${esc(i.id)}">Edit</button><button class="mini danger" data-ln="delete" data-id="${esc(i.id)}">Delete</button>` : ""}</div></div>`).join("") || '<div class="empty">No cards yet.</div>'}</div>`;
   } else if (!cur) {
     body = '<div class="empty">No cards yet.</div>';
@@ -250,13 +260,13 @@ function topicHTML(ctx, subject, topic) {
       <button class="flash ${ln.flipped ? "flipped" : ""}" data-ln="flip" title="Click to flip (or press Space)">
         <span class="ffront">${esc(cur.front)}</span>${ln.flipped ? `<span class="fback">${esc(cur.back)}</span>` : '<span class="fhint">Click to show the answer</span>'}</button>
       <div class="btnrow" style="justify-content:center;margin-top:14px"><button class="mini" data-ln="prev" ${idx === 0 ? "disabled" : ""}>← Previous</button>
-        <button class="mini" data-ln="shuffle">⇄ Shuffle</button>
+        ${speakerButton(idx)}<button class="mini" data-ln="got" data-id="${esc(cur.id)}">${learned.has(cur.id)?"✓ Learned":"Got it"}</button><button class="mini" data-ln="shuffle">⇄ Shuffle</button>
         ${cur.mine ? `<button class="mini" data-ln="edit" data-id="${esc(cur.id)}">Edit</button><button class="mini danger" data-ln="delete" data-id="${esc(cur.id)}">Delete</button>` : ""}
         <button class="btn" style="padding:8px 22px" data-ln="next" ${idx >= order.length - 1 ? "disabled" : ""}>Next →</button></div></div>`;
   }
   return `<button class="chip" data-ln="subject" data-sid="${esc(subject.id)}">← ${esc(subject.title)}</button>` +
     head(esc(topic.title), `${items.length} cards · ${got} learned${topic.hint && !topic.isNotes ? " · " + esc(topic.hint) : ""}`, actions) +
-    `<div class="btnrow" style="margin:0 0 14px"><button class="chip ${ln.mode === 0 ? "on" : ""}" data-ln="mode" data-mode="0">Cards</button><button class="chip ${ln.mode === 1 ? "on" : ""}" data-ln="mode" data-mode="1">List</button></div>` + body;
+    `<div class="btnrow" style="margin:0 0 14px"><button class="chip ${ln.mode === 0 ? "on" : ""}" data-ln="mode" data-mode="0">Cards</button><button class="chip ${ln.mode === 1 ? "on" : ""}" data-ln="mode" data-mode="1">List</button><button class="chip ${ln.mode===2?"on":""}" data-ln="mode" data-mode="2">Scroll</button><button class="mini" data-ln="size">Aa</button><button class="mini" data-ln="print">Print / PDF</button></div>` + readerPanel()+body;
 }
 
 /** Practice result: res = { title, answers:[{ question, answer, selected, correct, skipped, explanation }], seconds } */
@@ -266,7 +276,7 @@ export function resultHTML(res, topic, esc) {
   const attempted = right + wrong, acc = attempted ? Math.floor((right * 100) / attempted) : 0;
   const mini = (b, l, c) => `<div class="card stat"><b style="font-size:26px;${c ? "color:" + c : ""}">${b}</b><span>${l}</span></div>`;
   return `<div class="top"><div><button class="chip" data-ln="closeresult">← Back to ${esc(res.title)}</button><h2 style="margin-top:8px">${esc(res.title)}</h2><p class="sub">Practice result</p></div>
-      <div class="btnrow" style="margin:0"><button class="btn" data-ln="practice">Practice again</button></div></div>
+      <div class="btnrow" style="margin:0"><button class="btn" data-ln="${topic?"practice":"quick"}">Practice again</button></div></div>
     <div class="card" style="padding:24px"><div style="font-size:46px;font-weight:800;line-height:1.1">${right}/${total}</div><div style="color:var(--sub);font-size:20px">${total ? Math.round((right / total) * 100) : 0}%</div>
       <div style="display:flex;height:10px;border-radius:9px;overflow:hidden;background:var(--elev);margin-top:16px"><i style="width:${total ? (right / total) * 100 : 0}%;background:var(--ok)"></i><i style="width:${total ? (wrong / total) * 100 : 0}%;background:var(--bad)"></i></div></div>
     <div class="grid" style="margin-top:14px">${mini(acc + "%", "Accuracy")}${mini(right, "Right", "var(--ok)")}${mini(wrong, "Wrong", "var(--bad)")}${mini(skipped, "Skipped")}</div>

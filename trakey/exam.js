@@ -1,3 +1,7 @@
+export const MAX_RUN=250;
+export const requiredAnswers=n=>Math.max(1,Math.ceil(n*30/100));
+export const eligibleRun=answers=>answers.filter(a=>a.selected.trim()).length>=requiredAnswers(answers.length);
+export const runSize=(n,ex)=>Math.min(n,MAX_RUN,ex.qLimit?Math.max(1,Math.floor(ex.qCount)||1):MAX_RUN);
 // Trakey Web: Exam. Same rules as the Exam in the Trakey app (Challenges tab > Exam).
 // Pure logic + HTML builders + the full-screen runner. No Firebase in here.
 
@@ -144,12 +148,13 @@ export function setupHTML(ex, folders, esc) {
   const sw = (key, label, on) => `<label class="exsw"><span>${label}</span><input type="checkbox" data-ex="sw" data-key="${key}" ${on ? "checked" : ""}></label>`;
   const num = (key, val, min, max, unit) => `<div class="exnum"><input type="number" min="${min}" max="${max}" value="${val}" data-exn="${key}"> <span class="m">${unit}</span></div>`;
   const pool = buildPool(folders, ex.sel, ex.topicSel);
-  const effective = ex.qLimit ? Math.min(ex.qCount, pool.length) : pool.length;
+  const effective = runSize(pool.length,ex);
 
   return `${folders.some((f) => usableCount(f) > 0) ? "" : '<div class="empty">No exam-ready questions yet.<br>Add questions with answers in the app (Challenges > Questions) and open this page again after the phone has synced.</div>'}
     <div class="list">${rows}</div>
     <div class="card" style="margin-top:14px">
-      ${sw("qLimit", "Limit questions", ex.qLimit)}${ex.qLimit ? num("qCount", ex.qCount, 1, 500, "questions") : ""}
+      <p class="m">Up to 250 questions. Answer at least 30% to save your result.</p>
+      ${sw("qLimit", "Limit questions", ex.qLimit)}${ex.qLimit ? num("qCount", ex.qCount, 1, MAX_RUN, "questions") : ""}
       ${sw("tLimit", "Time limit", ex.tLimit)}${ex.tLimit ? num("minutes", ex.minutes, 1, 600, "min") : ""}
       ${sw("perQ", "Time per question", ex.perQ)}${ex.perQ ? num("perQSec", ex.perQSec, 5, 600, "sec") : ""}
       ${sw("neg", "Negative marking", ex.neg)}${ex.neg ? `<div class="seg" style="margin:8px 0 12px">${NEG_LABELS.map((l, i) => `<button class="segb ${ex.negIdx === i ? "on" : ""}" data-ex="neg" data-i="${i}">${l}</button>`).join("")}</div>` : ""}
@@ -255,7 +260,7 @@ export function runExam(run, host, esc, done) {
          <div class="rfoot">${run.allowBack && index > 0 ? '<button class="ricon" id="rprev" title="Previous">←</button>' : ""}
           ${!sel[index] ? '<button class="ricon" id="rskip" title="Skip">⏭</button>' : ""}
           <button class="btn" id="rnext" style="flex:1;padding:14px" ${sel[index] ? "" : "disabled"}>${last ? "Finish ✓" : "Next →"}</button></div>`}
-      ${confirming ? `<div class="rsheet"><div class="card" style="max-width:420px;width:100%"><h3 style="margin:0 0 6px">End exam?</h3><p class="m" style="margin:0 0 16px">Your answers so far will be scored.</p>
+      ${confirming ? `<div class="rsheet"><div class="card" style="max-width:420px;width:100%"><h3 style="margin:0 0 6px">${run.learn?"Quit practice?":"End exam?"}</h3><p class="m" style="margin:0 0 16px">${run.learn?"Quitting leaves your Learn stats unchanged.":sel.filter(x=>x.trim()).length<requiredAnswers(n)?"Below 30%. Answer at least "+requiredAnswers(n)+" of "+n+" to save this attempt.":"Your answers so far will be scored."}</p>
           <div class="btnrow" style="justify-content:flex-end;margin:0"><button class="mini" id="rkeep">Resume</button><button class="btn" id="rconfirm" style="padding:9px 24px;background:var(--bad);color:#fff">End</button></div></div></div>` : ""}`;
     const $ = (id) => host.querySelector(id);
     $("#rx").onclick = () => { confirming = true; draw(); };

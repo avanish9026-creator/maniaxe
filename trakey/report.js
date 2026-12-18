@@ -25,9 +25,9 @@ export function buildReport(rep, monthly, joinedAt = 0, today = new Date()) {
   const tenure = dayDiff(first, today) + 1;
   const active = days.filter((d) => d.actions > 0).length;
   const needActive = monthly ? 8 : 3, needActions = monthly ? 15 : 5;
-  const ready = tenure >= len && active >= needActive && sum(days, "actions") >= needActions;
+  const ready = active >= needActive && sum(days, "actions") >= needActions;
   const prev = tenure >= 2 * len ? Array.from({ length: len }, (_, i) => stat(rep, addDays(start, -(len - i)))) : null;
-  return { monthly, start, end: today, days, prev, ready, active, needActive, daysUntilFull: Math.max(0, len - tenure), len,
+  return { monthly, start, end: today, days, prev, ready, active, needActive, daysUntilFull: 0, needActions, len,
     period: monthly ? "month" : "week" };
 }
 
@@ -85,7 +85,7 @@ export function reportHTML(r, name, esc) {
   if (!r.ready) {
     const why = r.daysUntilFull > 0
       ? `Your first ${r.period}ly report unlocks in ${r.daysUntilFull} day${r.daysUntilFull === 1 ? "" : "s"}.`
-      : `You were active on ${r.active} of ${r.len} days. A ${r.period}ly report needs ${r.needActive}+ active days.`;
+      : `You were active on ${r.active} of ${r.len} days. A ${r.period}ly report needs ${r.needActive} active days and ${r.needActions} actions.`;
     return seg + `<div class="card"><div class="t">Your ${r.period} with Trakey</div><div class="m" style="margin-top:6px">${why}<br>Open Trakey regularly, complete tasks, tick habits, finish goal steps and practise in Learn. The report fills in from your real activity.</div></div>`;
   }
   const p = r.prev, tile = (label, val, cur, key) => `<div class="card stat"><span>${label}</span><b>${val}</b>${change(cur, p ? sum(p, key) : null)}</div>`;
@@ -102,12 +102,19 @@ export function reportHTML(r, name, esc) {
     <div class="m" style="margin-top:14px">Made with Trakey</div>`;
 }
 
-/** Small Overview card: ready = "Your week with Trakey" + 7 bars + headline, else a short note. */
-export function weekCardHTML(r) {
-  if (!r.ready) {
-    return `<a class="card" href="#report" style="display:block;text-decoration:none;color:inherit"><div class="t">Your week with Trakey</div><div class="m">${r.daysUntilFull > 0 ? `First report unlocks in ${r.daysUntilFull} day${r.daysUntilFull === 1 ? "" : "s"}.` : `Active on ${r.active} of 7 days so far. Keep going.`}</div></a>`;
-  }
-  const max = Math.max(1, ...r.days.map((d) => d.actions));
-  return `<a class="card" href="#report" style="display:block;text-decoration:none;color:inherit"><div class="t">Your week with Trakey</div><div class="m" style="margin-bottom:10px">${headline(r)}</div>
-    <div style="display:flex;gap:6px;align-items:flex-end;height:64px">${r.days.map((d, i) => `<div style="flex:1;text-align:center"><div title="${d.actions}" style="height:${Math.max(4, (d.actions / max) * 54)}px;background:var(--blue);border-radius:6px;opacity:${d.actions ? 1 : .25}"></div><div class="m" style="font-size:10px">${dayLabel(r, i)[0]}</div></div>`).join("")}</div></a>`;
+export function periodKey(mode,today=new Date()){
+  if(mode==="weekly")return iso(addDays(today,-((today.getDay()+6)%7)));
+  if(mode==="monthly")return iso(today).slice(0,7);
+  return iso(today);
+}
+export function homeReport(rep,joined,mode="daily",hidden="",today=new Date()){
+  if(mode==="never"||hidden===mode+periodKey(mode,today))return "";
+  const week=buildReport(rep,false,joined,today);
+  const r=mode==="weekly"||mode==="daily"&&week.ready?week:buildReport(rep,true,joined,today);
+  if(!r.ready)return "";
+  const peak=Math.max(1,...r.days.map(x=>x.actions));
+  const totals=["tasks","habits","study"].map(k=>[sum(r.days,k),k]).filter(([n])=>n).map(([n,k])=>n+" "+(n===1?k.replace(/s$/,""):k)).join(" · ");
+  return `<section class="homeReport"><a href="#report" data-period="${r.period}"><b>Your ${r.period} with Trakey</b><div class="m">${headline(r)}</div>
+    <div class="dayBars">${r.days.map((d,i)=>`<i title="${dayLabel(r,i)} · ${d.actions}" style="height:${Math.max(6,100*d.actions/peak)}%;opacity:${d.actions?1:.2}"></i>`).join("")}</div>
+    <small>${r.active} active days${totals?" · "+totals:""}</small></a><button class="mini" data-rp="dismiss" aria-label="Dismiss this report">✕</button></section>`;
 }

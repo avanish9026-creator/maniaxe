@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Trakey Web</title>
 <meta name="description" content="Trakey Web by Maniaxe: view and manage your Trakey notes, tasks, goals, habits and exams on a bigger screen.">
 <link rel="icon" type="image/png" href="../assets/trakey-logo.png">
 <meta name="color-scheme" content="dark light">
 <link rel="apple-touch-icon" href="../assets/trakey-logo.png">
 <meta name="theme-color" content="#0A0C10">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=3">
 <script>
 /* apply the saved theme before the page paints (no flash) */
 try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -68,6 +68,8 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signI
 import { getFirestore, doc, getDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ssoSignIn, clearHandoff, goLogin, goLogout } from "../js/sso.js";
 // core.js is loaded after sign-in (see load), so the Sign-in button works even if core.js is missing.
+import {wireReader,stopReading} from "./reader.js";
+import {assistantPage} from "./assistant.js";
 import {organiser} from "./organise.js";
 let gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw;
 let L = null;                                   // learn.js, loaded after sign-in
@@ -86,6 +88,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 /* Outline icons (24px grid), same family as the app's Material icons */
 const ic = (d, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  chat: ic('<path d="M21 11a9 9 0 0 1-13 8L3 21l1.6-5A9 9 0 1 1 21 11Z"/><path d="M8 10h8m-8 4h5"/>'),
   home: ic('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
   organise: ic('<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/>'),
   trophy: ic('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5A3.2 3.2 0 0 0 8 10.5M16 6h3.5A3.2 3.2 0 0 1 16 10.5"/><path d="M12 13v4M8.5 20h7M10 17h4"/>'),
@@ -133,7 +136,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-onAuthStateChanged(auth, (u) => import("./settings.js").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null, u)).catch(console.warn));
+onAuthStateChanged(auth, (u) => import("./settings.js?v=3").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null, u)).catch(console.warn));
 
 let X = null;                                   // exam.js, loaded after sign-in
 let RP = null, rpMonthly = false;               // report.js: Weekly / monthly report
@@ -188,7 +191,8 @@ onAuthStateChanged(auth, async (user) => {
     $("signin").disabled = location.protocol === "file:"; $("signin").innerHTML = SIGNIN_HTML;
     if (ok) return;   // onAuthStateChanged fires again with the user
   }
-  if (!user) return goLogin("/trakey/" + location.hash);
+  if (!user) { $("view").replaceChildren(); $("chatview").hidden=true; return goLogin("/trakey/" + location.hash); }
+  if(live.uid&&live.uid!==user.uid){location.reload();return}
   if (!user) { live.unsub.forEach((f) => f()); live = { uid: null, unsub: [], docs: {}, seq: {}, lastAt: 0 }; webExams = []; ex.view = "setup"; ex.rec = null; M = null; ln = { sid: null, tid: null, mode: 0, idx: 0, flipped: false, order: null, result: null }; $("login").classList.remove("hide"); $("app").classList.add("hide"); return; }
   $("login").classList.add("hide"); $("app").classList.remove("hide");
   load(user);
@@ -197,12 +201,12 @@ onAuthStateChanged(auth, async (user) => {
 async function load(user) {
   $("view").innerHTML = '<div class="empty">Loading your Trakey…</div>';
   try {
-    if (!gunzip) ({ gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw } = await import("./core.js"));
-    if (!X) { try { X = await import("./exam.js"); } catch (e) { console.error("exam.js", e); } }
-    if (!L) { try { L = await import("./learn.js"); } catch (e) { console.error("learn.js", e); } }
+    if (!gunzip) ({ gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw } = await import("./core.js?v=3"));
+    if (!X) { try { X = await import("./exam.js?v=3"); } catch (e) { console.error("exam.js", e); } }
+    if (!L) { try { L = await import("./learn.js?v=3"); } catch (e) { console.error("learn.js", e); } }
     if (!Q) { try { Q = await import("./qimport.js"); } catch (e) { console.error("qimport.js", e); } }
     if (!S) { try { S = await import("./scan.js"); } catch (e) { console.error("scan.js", e); } }
-    if (!RP) { try { RP = await import("./report.js"); } catch (e) { console.error("report.js", e); } }
+    if (!RP) { try { RP = await import("./report.js?v=3"); } catch (e) { console.error("report.js", e); } }
     if (!LB) { try { LB = await import("./library.js"); } catch (e) { console.error("library.js", e); } }
     const main = await getDoc(doc(db, "users", user.uid, "backup", "main"));
     if (!main.exists()) { M = buildModel({}); M.base = { notes: [], tasks: [], learnNotes: [] }; backupMeta = null; attachLive(user); applyLive(); return; }
@@ -234,9 +238,9 @@ async function load(user) {
   applyLive();
 }
 
-const FEATURES = [ "calendar","checklist","expenses","plans","notes", "goals", "tasks", "questions", "learn"];
+const FEATURES = ["alerts", "calendar","checklist","expenses","plans","notes", "goals", "tasks", "questions", "learn"];
 const syncName = f => (["expenses","plans","checklist"].includes(f) ? "web_" : "sync_") + f;
-const MODEL_KEY = { plans:"plans", checklist:"checklist", expenses:"expenses", calendar:"calendar", notes: "notes", goals: "goals", tasks: "tasks", questions: "folders", learn: "learnNotes" };
+const MODEL_KEY = { alerts:"alerts", plans:"plans", checklist:"checklist", expenses:"expenses", calendar:"calendar", notes: "notes", goals: "goals", tasks: "tasks", questions: "folders", learn: "learnNotes" };
 
 function attachLive(user) {
   if (live.uid === user.uid) return;
@@ -258,7 +262,7 @@ function attachLive(user) {
   }
   live.unsub.push(onSnapshot(doc(db, "users", user.uid, "backup", "web_exam_history"), async (snap) => {
     try { webExams = snap.exists() ? await unpackSync(snap.data().data) : []; } catch { webExams = []; }
-    if (tab === "exam") render();
+    if (["exam","challenges","mistakes"].includes(tab)) render();
   }, () => {}));
 }
 
@@ -317,7 +321,7 @@ function examFolders() {
 function ensureLibrary() {
   if (!LB || libState !== "idle") return;
   libState = "loading";
-  LB.loadLibrary().then((all) => { libAll = all; libState = "done"; if (tab === "exam") render(); });
+  LB.loadLibrary().then((all) => { libAll = all; libState = "done"; if (["exam","challenges","mistakes"].includes(tab)) render(); });
 }
 
 function libraryNote() {
@@ -331,7 +335,7 @@ function examView() {
   if (!X) return '<div class="empty">exam.js could not be loaded.<br>Upload exam.js into the same folder as index.html.</div>';
   ensureLibrary();
   const records = examRecords();
-  if (ex.view === "result" && ex.rec) return X.resultHTML(ex.rec, ex.filter, esc, fmtDT, webExams.some((r) => r.id === ex.rec.id));
+  if (ex.view === "result" && ex.rec) return `<div class="btnrow"><button class="mini" data-study="plan">Plan revision</button><button class="mini" data-study="save">Save missed to Notes</button></div>`+X.resultHTML(ex.rec, ex.filter, esc, fmtDT, webExams.some((r) => r.id === ex.rec.id));
   return head("Exam", "Take an exam from your question folders or the built-in Trakey library, with the same rules as the app.") + X.statsHTML(records) + libraryNote() +
     X.setupHTML(ex, examFolders(), esc) + X.historyHTML(records, esc, fmtDT);
 }
@@ -354,22 +358,28 @@ function examPool() { return X.buildPool(examFolders(), ex.sel, ex.topicSel); }
 function updateStartLabel() {
   const b = $("exstart"); if (!b) return;
   const n = examPool().length;
-  b.textContent = "Start · " + (ex.qLimit ? Math.min(Math.max(1, ex.qCount || 1), n) : n);
+  b.textContent = "Start · " + X.runSize(n,ex);
   b.disabled = n === 0;
 }
 
+function keepAttempt(answers){
+  if(X.eligibleRun(answers))return true;
+  toast("Not saved · Answer at least "+X.requiredAnswers(answers.length)+" of "+answers.length+" questions (30%).",5500);
+  return false;
+}
 function startExam() {
   ex.qCount = Math.max(1, ex.qCount | 0); ex.minutes = Math.max(1, ex.minutes | 0); ex.perQSec = Math.max(5, ex.perQSec | 0);
   const pool = examPool();
   if (!pool.length) return;
   const base = ex.shuffle ? X.shuffle(pool) : pool;
-  const qs = ex.qLimit ? base.slice(0, ex.qCount) : base;
+  const qs = base.slice(0,X.runSize(base.length,ex));
   const src = "u:" + ex.sel.slice().sort().join(",");
   const title = ex.sel.length === 1 ? (examFolders().find((f) => f.id === ex.sel[0])?.title || "Exam") : "Mixed exam";
   const last = examRecords().filter((r) => r.src === src).sort((a, b) => b.at - a.at)[0];
   const run = { title, questions: qs, perQ: ex.perQ ? ex.perQSec : 0, totalSec: ex.tLimit ? ex.minutes * 60 : 0,
     negative: ex.neg ? X.NEG_VALUES[ex.negIdx] : 0, allowPause: true, allowBack: !ex.perQ, src, prevPct: last ? X.view(last).scorePct : -1 };
   X.runExam(run, $("runner"), esc, (answers, seconds, early) => {
+    if(!keepAttempt(answers))return;
     const rec = X.buildRecord(run, answers, seconds, early);
     webExams = [...webExams, rec];
     ex.view = "result"; ex.rec = rec; ex.filter = 0;
@@ -414,7 +424,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset && t.dataset.ex === "sw") { ex[t.dataset.key] = t.checked; render(); }
-  else if (t.dataset && t.dataset.exn) { const min = { qCount: 1, minutes: 1, perQSec: 5 }[t.dataset.exn] || 1; ex[t.dataset.exn] = Math.max(min, Math.floor(Number(t.value)) || min); render(); }
+  else if (t.dataset && t.dataset.exn) { const min = { qCount: 1, minutes: 1, perQSec: 5 }[t.dataset.exn] || 1; ex[t.dataset.exn] = Math.min(Number(t.max)||Infinity,Math.max(min, Math.floor(Number(t.value)) || min)); render(); }
 });
 document.addEventListener("input", (e) => {
   const t = e.target;
@@ -430,9 +440,51 @@ function openDialog(title, body, onSave, okLabel = "Save") {
 }
 const val = (fd, k) => String(fd.get(k) || "").trim();
 
+function reviewDraft(kind,draft={}){
+  const goal=kind==="goal";
+  const local=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);tomorrow.setHours(9,0,0,0);
+  const when=/^\d{4}-\d{2}-\d{2}T\d\d:\d\d$/.test(draft.datetime)?draft.datetime:local(tomorrow);
+  openDialog(goal?"New goal":"New phone alert",`
+    <label>${goal?"Goal":"Message"}</label><input required type="text" name="title" maxlength="240" value="${esc(draft.title)}">
+    ${goal?`<label>Target date</label><input type="date" name="date" value="${esc(draft.date)}">
+      <label>Milestones, one per line</label><textarea name="steps">${esc(Array.isArray(draft.milestones)?draft.milestones.slice(0,20).join("\n"):"")}</textarea>`:
+      `<label>Local date and time</label><input type="datetime-local" class="field" name="time" required value="${when}">
+      <label>Repeat</label><select name="repeat">${["Once","Daily","Monthly"].map(r=>`<option ${draft.repeat===r?"selected":""}>${r}</option>`).join("")}</select>
+      <p class="m">Delivered by the Android app. Allow notifications and sync your phone before the alert.</p>`}`,
+    fd=>{
+      const title=val(fd,"title"),id=Date.now();
+      if(!title)return false;
+      if(goal){
+        const milestones=val(fd,"steps").split("\n").map(x=>x.trim()).filter(Boolean).map((title,i)=>({title,id:id+i+1,completed:false}));
+        writeItem("goals",id,{title,description:String(draft.details||""),status:"In Progress",favorite:false,target:"",deadline:val(fd,"date")?+new Date(val(fd,"date")+"T09:00"):null,milestones});
+      }else{
+        const triggerAt=+new Date(val(fd,"time"));
+        if(!(triggerAt>id)){alert("Choose a future time.");return false}
+        writeItem("alerts",id,{title,message:title,triggerAt,repeat:val(fd,"repeat"),enabled:true,customDaysMask:127,lastSentAt:0,sound:"chime",mode:"notify"});
+      }
+    });
+}
+function alertsPage(){
+  return head("Alerts","Notifications run on your synced Android phone.")+'<button data-new="alert" class="btn">New alert</button>'+
+    M.alerts.map((x,i)=>`<div class="oBox"><b>${esc(x.message||x.title)}</b><div class="m">${fmtDT(x.triggerAt)} · ${esc(x.repeat)} · ${x.enabled?"On":"Off"}</div>
+    <div class="btnrow"><button class="mini" data-alert="${i}">${x.enabled?"Disable":"Enable"}</button><button class="mini danger" data-drop="${i}">Delete</button></div></div>`).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-new],[data-alert],[data-drop]");
+  if(!b||!M)return;
+  if(b.dataset.new==="reminder")return reviewDraft("alert",{title:"Daily practice",repeat:"Daily"});
+  if(b.dataset.new)return reviewDraft(b.dataset.new);
+  const x=M.alerts[Number(b.dataset.alert??b.dataset.drop)];
+  if(!x)return;
+  if(b.dataset.drop!==undefined){
+    if(confirm("Remove this alert from Trakey?"))mutateSync("alerts",list=>list.filter(y=>y.id!==x.id));
+  }else mutateSync("alerts",list=>list.map(y=>y.id===x.id?{...y,enabled:!x.enabled}:y));
+});
+
 function noteDialog(n) {
   const folders = [...new Set(["Personal", ...M.notes.map((x) => x.folder)])];
-  openDialog(n ? "Edit note" : "New note", `
+  openDialog(n?.id ? "Edit note" : "New note", `
     <label>Title</label><input type="text" name="title" value="${esc(n?.title)}" autofocus>
     <label>Note</label><textarea name="content">${esc(n?.content)}</textarea>
     <label>Folder</label><input type="text" name="folder" list="folders" value="${esc(n?.folder || "Personal")}">
@@ -449,7 +501,7 @@ function noteDialog(n) {
 function taskDialog(t) {
   const due = t?.dueAt ? new Date(t.dueAt - new Date(t.dueAt).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : "";
   const pr = t?.priority || "Low";
-  openDialog(t ? "Edit task" : "New task", `
+  openDialog(t?.id ? "Edit task" : "New task", `
     <label>Title</label><input type="text" name="title" value="${esc(t?.title)}" autofocus>
     <label>Description</label><input type="text" name="description" value="${esc(t?.description)}">
     <label>Due date</label><input type="date" name="due" value="${due}">
@@ -488,12 +540,12 @@ document.addEventListener("click", (e) => {
 });
 
 /* Same structure as the app: 4 main tabs, everything else lives inside one of them. */
-const TOP = [["overview", "Home", "home"], ["organise", "Organise", "organise"], ["challenges", "Challenges", "trophy"], ["learn", "Learn", "school"]];
-const PARENT = { plans: "organise", checklist: "organise", expenses: "organise", calendar: "organise", chat: "organise", overview: "overview", report: "overview", organise: "organise", notes: "organise", tasks: "organise", goals: "organise", habits: "organise",
+const TOP = [["overview", "Home", "home"], ["organise", "Organise", "organise"], ["challenges", "Challenges", "trophy"], ["learn", "Learn", "school"], ["chat","My Chat","chat"]];
+const PARENT = { alerts:"organise", mistakes:"challenges", ai:"overview",settings:"overview", plans: "organise", checklist: "organise", expenses: "organise", calendar: "organise", chat: "chat", overview: "overview", report: "overview", organise: "organise", notes: "organise", tasks: "organise", goals: "organise", habits: "organise",
   challenges: "challenges", exam: "challenges", questions: "challenges", games: "challenges", learn: "learn" };
-const BACK = { plans: ["organise","Organise"], checklist: ["organise","Organise"], expenses: ["organise","Organise"], calendar: ["organise","Organise"], chat: ["organise", "Organise"], report: ["overview", "Home"], notes: ["organise", "Organise"], tasks: ["organise", "Organise"], goals: ["organise", "Organise"], habits: ["organise", "Organise"],
+const BACK = { alerts:["organise","Organise"], mistakes:["challenges","Challenges"], ai:["overview","Home"],settings:["overview","Home"], plans: ["organise","Organise"], checklist: ["organise","Organise"], expenses: ["organise","Organise"], calendar: ["organise","Organise"], chat: ["organise", "Organise"], report: ["overview", "Home"], notes: ["organise", "Organise"], tasks: ["organise", "Organise"], goals: ["organise", "Organise"], habits: ["organise", "Organise"],
   exam: ["challenges", "Challenges"], questions: ["challenges", "Challenges"], games: ["challenges", "Challenges"] };
-const routeOf = () => { const t = location.hash.slice(1); return PARENT[t] ? t : "overview"; };
+const routeOf = () => { const t = location.hash.slice(1); if(t==="mychat")return "chat";return PARENT[t] ? t : "overview"; };
 
 // Same rule as the app: the Google account name first, then the name saved in the app profile, never the "Trakey User" placeholder if a real name exists.
 const shownName = () => {
@@ -507,30 +559,37 @@ const initial = () => (firstName()[0] || "T").toUpperCase();
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const navCount = (id) => !M ? "" : id === "organise" ? (M.tasks.filter((t) => !t.completed).length || "") : id === "challenges" ? (examRecords().length || "") : id === "learn" ? (M.learnNotes.length || "") : "";
 const navItems = (small) => TOP.map(([id, name, icon]) =>
-  `<a href="#${id}" class="navitem ${PARENT[tab] === id ? "on" : ""}" ${PARENT[tab] === id ? 'aria-current="page"' : ""}><span class="pill-i">${ICON[icon]}</span>${name}${small ? `<small>${navCount(id)}</small>` : ""}</a>`).join("");
+  `<a href="#${id==="chat"?"mychat":id}" class="navitem ${PARENT[tab] === id ? "on" : ""}" ${PARENT[tab] === id ? 'aria-current="page"' : ""}><span class="pill-i">${ICON[icon]}</span>${name}${small ? `<small>${navCount(id)}</small>` : ""}</a>`).join("");
 const themeBtnIcon = () => themeIsDark() ? ICON.sun : ICON.moon;
 
-function accountDialog() {
-  const dlg = $("dlg"), f = $("dlgform"), u = auth.currentUser, cur = themeGet();
-  f.innerHTML = `<h3>Account</h3>
-    <div class="me" style="margin-bottom:6px"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(shownName())}</b><span>${esc(u?.email || "")}</span></div></div>
-    <button type="button" class="mini" id="acset">Profile and settings</button>
-    <label>Website appearance</label>
-    <div class="seg">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${cur === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
-    <div class="btnrow" style="justify-content:space-between;margin-top:22px"><button type="button" class="mini danger" id="acout">${ICON.logout}Sign out</button><button type="button" class="btn" id="acclose" style="min-height:44px">Done</button></div>
-    <p class="m" style="margin:18px 0 0"><a href="#chat">My Chat</a> &middot; <a href="../app.html">Trakey app &amp; downloads</a> &middot; <a href="features.html">What Trakey can do</a></p>`;
-  f.onsubmit = (e) => e.preventDefault();
-  f.onchange = (e) => { if (e.target.name === "theme") { themeSet(e.target.value); render(); } };
-  $("acclose").onclick = () => dlg.close();
-  $("acset").onclick = () => {
-    dlg.close();
-    import("./settings.js").then((m) => m.openSettings({ app, uid: u.uid, fallback: M?.profile || {}, openDialog, esc, toast,
-      saved: (c) => { if (M) Object.assign(M.profile, c); render(); } })).catch(() => toast("Settings could not load"));
-  };
-  $("acout").onclick = () => { dlg.close(); goLogout(); };
-  dlg.showModal();
+function accountDialog(){location.hash="settings"}
+function settingsPage(v,u){
+  if(v.querySelector("#profilePage"))return;
+  v.innerHTML=`<section id="profilePage"><h2>Settings</h2>
+    <div class="me"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(shownName())}</b><span>${esc(u.email)}</span></div><button class="mini danger" id="acout">Sign out</button></div>
+    <div class="oBox"><h3>Web appearance</h3><div class="btnrow">${["system","light","dark"].map(t=>`<button class="chip ${themeGet()===t?"on":""}" data-color="${t}">${t}</button>`).join("")}</div></div>
+    <section class="oBox"><h3>Home report</h3><div class="btnrow">${["daily","weekly","monthly","never"].map(m=>`<button class="chip ${(study().reportMode||"daily")===m?"on":""}" data-freq="${m}">${m==="never"?"Off":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div><p class="m">Daily shows the weekly report first. Choose a frequency to restore a dismissed report when available.</p></section>
+    <form id="prefsPage">Loading profile…</form>
+    <div class="oBox btnrow"><a href="features.html">Features</a><a href="privacy-policy.html">Privacy</a><a href="../app.html">Get the app</a></div></section>`;
+  $("acout").onclick=()=>goLogout();
+  v.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{
+    themeSet(b.dataset.color);
+    v.querySelectorAll("[data-color]").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  const form=$("prefsPage");
+  import("./settings.js?v=3").then(m=>m.openSettings({app,uid:u.uid,fallback:M.profile,esc,toast:msg=>{
+    if(!form.elements.length)form.textContent=msg;toast(msg)
+  },saved:c=>{if(M&&auth.currentUser?.uid===u.uid){Object.assign(M.profile,c);render()}},
+  openDialog:(title,body,save)=>{
+    form.innerHTML=body+'<div class="savePrefs"><button class="btn">Save settings</button></div>';
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(auth.currentUser?.uid!==u.uid)return;
+      const b=form.querySelector("button");b.disabled=true;
+      try{await save(new FormData(form))}finally{b.disabled=false}
+    };
+  }})).catch(()=>form.textContent="Settings could not load. Try refreshing.");
 }
-
 let lastScreen = "", chatReady = null;
 
 // Flip only the card, so the rest of the page is not redrawn.
@@ -545,6 +604,7 @@ function flipCard() {
 }
 
 function render() {
+  stopReading();
   tab = routeOf();
   const u = auth.currentUser;
   $("side").innerHTML = `<div class="brand"><img src="../assets/trakey-logo.png" alt="">Trakey</div>${navItems(true)}<div class="spacer"></div>
@@ -552,8 +612,8 @@ function render() {
     <div class="side-actions"><button class="mini" data-shell="refresh" title="Refresh">${ICON.refresh}Refresh</button><button class="mini" data-shell="theme" title="Switch theme">${themeBtnIcon()}Theme</button></div>`;
   $("bar").innerHTML = `<div class="card-bar">${navItems(false)}</div>`;
 
-  const editable = ["calendar", "notes", "tasks", "learn", "questions"].includes(tab);
-  const syncedTab = ["calendar", "notes", "goals", "tasks", "questions", "learn"].includes(tab);
+  const editable = ["alerts","goals","calendar", "notes", "tasks", "learn", "questions"].includes(tab);
+  const syncedTab = ["alerts","calendar", "notes", "goals", "tasks", "questions", "learn"].includes(tab);
   const hasLive = syncedTab && live.docs[tab];
   const liveTime = live.lastAt ? fmtDT(live.lastAt) : "";
   const warn = !!liveError || (!hasLive && !live.lastAt);
@@ -567,6 +627,7 @@ function render() {
         : "No cloud backup found yet. Open Trakey on your phone while signed in.")) + "</span>";
 
   // Header: Home gets the app-style greeting bar, other pages a back button
+  if(!warn&&["overview","organise","learn","challenges"].includes(tab))$("banner").textContent="";
   const back = BACK[tab];
   $("top").innerHTML = tab === "overview"
     ? `<div class="topbar"><button class="avatar" data-shell="account" style="border:0;cursor:pointer" aria-label="Account">${esc(initial())}</button>
@@ -578,10 +639,18 @@ function render() {
   if (!M) return;
   // My Chat has its own box that is never redrawn by live sync, so it keeps its place.
   const inChat = tab === "chat";
+  if(inChat && document.body.dataset.page!=="chat" && $("cList"))requestAnimationFrame(()=>{const l=$("cList");if(l)l.scrollTop=l.scrollHeight});
+  document.body.dataset.page=tab;
   v.hidden = inChat; $("banner").hidden = inChat || (!liveError && ["plans","expenses","checklist"].includes(tab));
   $("chatview").hidden = !inChat;
   if (inChat) {
-    chatReady ||= import("./chat.js").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
+    chatReady ||= import("./chat.js?v=3").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
+    return;
+  }
+  if(["settings","ai"].includes(tab)){
+    $("banner").hidden=true;
+    if(tab==="settings")return settingsPage(v,u);
+    if(!v.querySelector("#aiPage"))assistantPage(v,auth,()=>M,taskDialog,noteDialog,reviewDraft);
     return;
   }
   // Play the entry animation only when a different screen opens, not on every redraw.
@@ -589,7 +658,7 @@ function render() {
   v.classList.toggle("enter", screen !== lastScreen);
   lastScreen = screen;
   if (["calendar","checklist","expenses","plans"].includes(tab)) return organiser(v,tab,M[tab],mutateSync,esc,head,auth);
-  v.innerHTML = ({ overview, organise, notes, tasks, goals, habits, learn: learnPage, challenges, questions, exam: examView, games, report: reportView }[tab] || overview)();
+  v.innerHTML = ({ alerts:alertsPage, mistakes:notebook, overview, organise, notes, tasks, goals, habits, learn: learnPage, challenges, questions, exam: examView, games, report: reportView }[tab] || overview)();
   wire();
 }
 
@@ -606,6 +675,15 @@ window.addEventListener("hashchange", () => { tab = routeOf(); ui.q = ""; ui.fol
 tab = routeOf();
 
 function wire() {
+  if(tab==="learn"&&L&&ln.tid&&!ln.result&&!ui.q&&!ln.stats){
+    const t=learnSubjects().find(s=>s.id===ln.sid)?.topics.find(t=>t.id===ln.tid);
+    if(t){
+      const items=ln.mode!==1&&ln.order?.length===t.items.length?ln.order.map(i=>t.items[i]):t.items;
+      wireReader($("view"),items,study().voice,voice=>storeStudy({voice}),toast,i=>{ln.idx=i;storeStudy({idx:i})});
+      const deck=document.querySelector(".scrollDeck");
+      if(deck&&ln.idx&&deck.children[1])deck.scrollTop=(deck.children[1].offsetTop-deck.children[0].offsetTop)*ln.idx;
+    }
+  }
   const s = $("search");
   if (s) { s.oninput = () => { ui.q = s.value; const pos = s.selectionStart; render(); const n = $("search"); n.focus(); n.setSelectionRange(pos, pos); }; }
   document.querySelectorAll("[data-folder]").forEach((b) => b.onclick = () => { ui.folder = b.dataset.folder; render(); });
@@ -656,8 +734,19 @@ function reportView() {
   return head("Report", "Your weekly and monthly progress, from the activity the phone has backed up.") + RP.reportHTML(r, shownName(), esc);
 }
 document.addEventListener("click", (e) => {
+  const link=e.target.closest("[data-period]");
+  if(link)rpMonthly=link.dataset.period==="month";
+  const freq=e.target.closest("[data-freq]");
+  if(freq){
+    storeStudy({reportMode:freq.dataset.freq,reportHidden:""});
+    document.querySelectorAll("[data-freq]").forEach(x=>x.classList.toggle("on",x===freq));return;
+  }
   const b = e.target.closest("[data-rp]");
   if (!b || !M) return;
+  if(b.dataset.rp==="dismiss"){
+    const mode=study().reportMode||"daily";
+    storeStudy({reportHidden:mode+RP.periodKey(mode)});render();return;
+  }
   if (b.dataset.rp === "print") return window.print();
   rpMonthly = b.dataset.rp === "month"; render();
 });
@@ -677,8 +766,13 @@ function overview() {
   const recentNotes = M.notes.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
   const recentGoals = M.goals.slice().sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 3);
   const streaks = M.habits.slice().sort((a, b) => b.streak - a.streak).slice(0, 4);
-  const weekCard = RP ? RP.weekCardHTML(RP.buildReport(M.report || { days: {}, habits: {} }, false, M.profile.joinedAt || 0)) : "";
-  return `<div class="stats">${stat(left, "tasks left", "tasks")}${stat(active, "active goals", "goals")}${stat(best + " d", "best habit streak", "habits")}${stat(M.notes.length, "notes saved", "notes")}</div>` +
+  const weekCard = RP ? RP.homeReport(M.report,M.profile.joinedAt,study().reportMode,study().reportHidden) : "";
+  const total=M.tasks.length,done=total-left;
+  return `<div class="todayHero"><a href="#tasks"><small>${esc(new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}</small><h2>${left?left+" "+(left===1?"task":"tasks")+" left":total?"All tasks done":"Your day"}</h2><span>${done} of ${total} complete</span></a><div class="dayRing" style="--fill:${total?100*done/total:0}%"><b>${total?Math.round(100*done/total):0}%</b></div></div>
+    <a class="aiLaunch" href="#ai"><i>✦</i><div><b>Trakey AI</b><small>Ask about your day or add a task</small></div><strong>→</strong></a>
+    <div class="shortcuts">${[["tasks","Tasks","tasks"],["plans","Plan","folder"],["calendar","Calendar","clock"],["alerts","Alerts","clock"]].map(([id,t,i])=>`<a href="#${id}">${ICON[i]}${t}</a>`).join("")}</div>
+    <div class="btnrow quickAdd"><button class="mini" data-kind="tasks" data-act="new-task">+ Task</button><button class="mini" data-kind="notes" data-act="new-note">+ Note</button><button class="mini" data-new="goal">+ Goal</button><button class="mini" data-new="alert">+ Alert</button></div>
+    <div class="stats">${stat(left, "tasks left", "tasks")}${stat(active, "active goals", "goals")}${stat(best + " d", "best habit streak", "habits")}${stat(M.notes.length, "notes saved", "notes")}</div>` +
     (weekCard ? `<div style="margin-top:14px">${weekCard}</div>` : "") +
     sec("Up next", "tasks") + group(nextTasks.map((t) => grow(`data-kind="tasks" data-act="task-detail" data-id="${t.id}"`,
       `<button class="dot" data-kind="tasks" data-act="toggle-task" data-id="${t.id}" title="Mark done" aria-label="Mark done"></button>`,
@@ -696,7 +790,7 @@ function organise() {
   return head("Organise", "Manage your day, lists and spending.") +
     `<div class="tiles">${tile("notes", `${M.notes.length} saved`, "Notes", "notes")}${tile("goals", `${M.goals.filter((g) => g.status !== "Completed").length} active`, "Goals", "goals")}` +
     `${tile("tasks", `${M.tasks.filter((t) => !t.completed).length} pending`, "Tasks", "tasks")}${tile("habits", `${done} of ${M.habits.length} done`, "Habits", "habits")}` +
-    `${tile("calendar", "Events & repeats", "Calendar", "clock")}${tile("expenses", "Monthly spending", "Expenses", "report")}${tile("checklist", "Lists & progress", "Checklist", "tasks")}${tile("plans", "Daily plans", "Plan your day", "folder")}${tile("report", "Weekly &amp; monthly", "Report", "report")}<a class="tile" href="#chat" style="text-decoration:none;color:inherit"><b>My Chat</b><br><span>Encrypted messages</span></a></div>`;
+    `${tile("alerts","Phone notifications","Alerts","clock")}${tile("calendar", "Events & repeats", "Calendar", "clock")}${tile("expenses", "Monthly spending", "Expenses", "report")}${tile("checklist", "Lists & progress", "Checklist", "tasks")}${tile("plans", "Daily plans", "Plan your day", "folder")}</div>`;
 }
 
 function notes() {
@@ -720,7 +814,7 @@ function tasks() {
 
 function goals() {
   const list = M.goals.filter((g) => has(g.title + g.description + g.target));
-  return head("Goals", `${M.goals.length} goals`) + searchBox() +
+  return head("Goals", `${M.goals.length} goals`) + '<button class="btn" data-new="goal">New goal</button> ' + searchBox() +
     `<div class="list">${list.map((g) => `<div class="card"><div class="row"><div class="grow"><div class="t">${esc(g.title)}</div><div class="m">${esc(g.status)}${g.deadline ? " · by " + fmtDate(g.deadline) : ""}${g.target ? " · Target: " + esc(g.target) : ""}</div></div><b>${Math.round(g.progress * 100)}%</b></div><div class="bar"><i style="width:${g.progress * 100}%"></i></div>${g.description ? `<div class="m" style="margin-top:8px">${esc(g.description)}</div>` : ""}${g.milestones.length ? `<div style="margin-top:10px">${g.milestones.map((m) => `<div class="m">${m.completed ? "✔" : "○"} ${esc(m.title)}</div>`).join("")}</div>` : ""}</div>`).join("") || '<div class="empty">No goals found.</div>'}</div>`;
 }
 
@@ -737,9 +831,121 @@ function learnSubjects() {
   return lnCache.subjects;
 }
 
+// Progress on this browser augments the phone's backed-up Learn marks.
+const studyKey=()=> "trakey:study:"+auth.currentUser.uid;
+function study(){
+  try{return JSON.parse(localStorage.getItem(studyKey()))||{}}catch{return {}}
+}
+function storeStudy(delta){
+  try{localStorage.setItem(studyKey(),JSON.stringify({...study(),...delta}))}catch{toast("Browser storage unavailable")}
+}
+function learnedSet(){
+  const set=new Set(M.learnedIds);
+  for(const [id,value] of Object.entries(study().marks||{}))value?set.add(id):set.delete(id);
+  return set;
+}
+function markCard(id){
+  const data=study(),learned=learnedSet();
+  storeStudy({marks:{...data.marks,[id]:!learned.has(id)}});
+}
+function studyControls(subjects,learned){
+  if(ln.sid||ui.q||ln.result)return "";
+  const s=study(),last=subjects.find(x=>x.id===s.sid)?.topics.find(t=>t.id===s.tid);
+  const cards=subjects.flatMap(x=>x.topics.flatMap(t=>t.items));
+  const card=cards.find(x=>!learned.has(x.id));
+  return `<section class="studyHead"><div class="btnrow"><button class="btn" data-ln="quick">Quick 5</button>
+    ${last?`<button class="mini" data-ln="resume">Continue · ${esc(last.title)}</button>`:""}
+    <button class="mini" data-ln="stats">Stats</button></div>
+    ${card?`<details class="oBox"><summary>${esc(card.front)}</summary><p>${esc(card.back)}</p><button class="mini" data-ln="got" data-id="${esc(card.id)}">✓ Got it</button></details>`:""}
+    </section>`;
+}
+function learnTotals(){return [...M.learnSessions,...(study().sessions||[])].sort((a,b)=>b.at-a.at).slice(0,300)}
+function studyStats(subjects){
+  const set=learnedSet(),history=learnTotals(),total=history.reduce((a,x)=>a+x.total,0),correct=history.reduce((a,x)=>a+x.correct,0);
+  return head("Learn stats","Phone backup and marks saved in this browser.")+
+    '<button class="chip" data-ln="home">← Learn</button>'+
+    subjects.map(s=>{
+      const cards=s.topics.flatMap(t=>t.items),done=cards.filter(c=>set.has(c.id)).length;
+      return `<div class="oBox"><b>${esc(s.title)}</b> · ${done}/${cards.length}<progress max="${cards.length||1}" value="${done}"></progress></div>`;
+    }).join("")+`<div class="oBox"><h3>Practice stats</h3>${history.length} sessions · ${correct}/${total} correct · ${total?Math.round(correct*100/total):0}% accuracy</div>`;
+}
+function mistakes(){
+  const latest=new Map();
+  for(const r of [...examRecords(),...M.challengesRaw.filter(r=>r.kind!=="exam"&&Array.isArray(r.ans))].sort((a,b)=>a.at-b.at)){
+    for(const a of X.view(r).answers){
+      if(!a.question||!a.answer||a.skipped)continue;
+      const key=JSON.stringify([a.question,a.answer]);
+      if(a.correct)latest.delete(key);
+      else latest.set(key,{...a,at:r.at});
+    }
+  }
+  return [...latest.values()].reverse();
+}
+function spacedQuestions(){
+  const tracked=new Map();
+  for(const r of examRecords().sort((a,b)=>a.at-b.at)){
+    for(const a of X.view(r).answers){
+      if(!a.question||!a.answer||a.skipped||a.options.length<2)continue;
+      const k=JSON.stringify([a.question,a.answer]);
+      if(!a.correct)tracked.set(k,{...a,stage:0,due:r.at+86400000});
+      else if(tracked.has(k)){
+        const stage=tracked.get(k).stage+1;
+        if(stage>=4)tracked.delete(k);
+        else tracked.set(k,{...a,stage,due:r.at+[1,3,7,14][stage]*86400000});
+      }
+    }
+  }
+  return [...tracked.values()].filter(a=>a.due<=Date.now());
+}
+function notebook(){
+  if(!X)return head("Mistakes notebook","The exam module did not load. Refresh the page.");
+  const rows=mistakes();
+  return head("Mistakes notebook","A correct retry clears the question from this list.")+
+    `<div class="btnrow"><button class="btn" data-study="retry" ${rows.length?"":"disabled"}>Retry up to 10</button>
+    <button class="mini" data-study="plan">Plan revision</button><button class="mini" data-study="save">Save to Notes</button></div>`+
+    rows.map(x=>`<details class="oBox"><summary>${esc(x.question)}</summary><p class="m">Your answer · ${esc(x.selected)}</p><b>${esc(x.answer)}</b><p>${esc(x.explanation)}</p></details>`).join("")+
+    (!rows.length?'<div class="empty">No unresolved mistakes in your exams.</div>':"");
+}
+function practiceRun(qs,title){
+  if(!qs.length)return toast("No practice questions with options available yet.");
+  const run={title,questions:qs,perQ:0,totalSec:qs.length*60,negative:0,allowPause:true,allowBack:true,src:"web-practice",prevPct:-1};
+  X.runExam(run,$("runner"),esc,(answers,seconds,early)=>{
+    if(!keepAttempt(answers))return;
+    const rec=X.buildRecord(run,answers,seconds,early);
+    webExams=[...webExams,rec];ex.view="result";ex.rec=rec;ex.filter=0;
+    location.hash="exam";render();saveExamHistory(list=>[...list,rec]);
+  });
+}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-study]");
+  if(!el||!X||!M)return;
+  const action=el.dataset.study;
+  if(action==="spaced")return practiceRun(X.shuffle(spacedQuestions()).slice(0,10).map((r,i)=>({...r,type:"MCQ",source:"Spaced review",id:"spaced_"+i})),"Spaced review");
+  if(action==="practice"){
+    el.disabled=true;
+    try{
+      if(LB&&!libAll.length)libAll=await LB.loadLibrary();
+      if(tab!=="challenges")return;
+      const folders=examFolders();
+      return practiceRun(X.shuffle(X.buildPool(folders,folders.map(f=>f.id))).slice(0,10),"Quick practice");
+    }catch{toast("Could not load the practice set")}finally{el.disabled=false}
+    return;
+  }
+  const rows=tab==="exam"&&ex.rec?X.view(ex.rec).answers.filter(a=>!a.correct):mistakes();
+  if(!rows.length)return toast("No missed questions to revise");
+  if(action==="retry")return practiceRun(X.shuffle(rows.filter(r=>r.options.length>=2)).slice(0,10).map((r,i)=>({...r,type:"MCQ",source:"Mistakes",id:"retry_"+i})),"Mistakes review");
+  const text=rows.slice(0,50).map((a,i)=>(i+1)+". "+a.question+"\n"+a.answer+(a.explanation?"\n"+a.explanation:"")).join("\n\n");
+  if(action==="save")noteDialog({title:"Revision · "+fmtDate(Date.now()),content:text,folder:"Revision"});
+  if(action==="plan")taskDialog({title:"Review "+Math.min(rows.length,50)+" missed questions",description:rows.slice(0,50).map(r=>r.question).join(" • "),dueAt:Date.now()+86400000,category:"Revision"});
+});
+
 function learnPage() {
   if (!L) return '<div class="empty">learn.js could not be loaded.<br>Upload learn.js and learn-data.js into the same folder as index.html.</div>';
-  return L.learnHTML({ esc, ln, subjects: learnSubjects(), learned: new Set(M.learnedIds || []), sessions: M.learnSessions, query: ui.q, searchBox: searchBox() });
+  const subjects=learnSubjects(), learned=learnedSet();
+  document.body.style.setProperty("--studySize",(study().size||100)+"%");
+  if(ln.stats)return studyStats(subjects);
+  if(ln.sid&&ln.tid&&!ln.result&&!ui.q)storeStudy({sid:ln.sid,tid:ln.tid,idx:ln.idx,mode:ln.mode});
+  return studyControls(subjects,learned)+L.learnHTML({ esc, ln, subjects, learned, sessions: learnTotals(), query: ui.q, searchBox: searchBox() });
 }
 
 /** Add / edit a card. Subject = the one you are in (My notes from the Learn home), like the app's sheet. */
@@ -775,9 +981,13 @@ function startLearnPractice(topic, count) {
   if (!X) { alert("exam.js could not be loaded, so practice is not available."); return; }
   const qs = L.practiceQuestions(topic, count);
   if (!qs.length) return;
-  const run = { title: topic.title, questions: qs, perQ: 0, totalSec: 0, negative: 0, allowPause: false, allowBack: true, src: "learn:" + topic.id, prevPct: -1 };
-  X.runExam(run, $("runner"), esc, (answers, seconds) => {
+  const run = { learn:true,title: topic.title, questions: qs, perQ: 0, totalSec: 0, negative: 0, allowPause: false, allowBack: true, src: "learn:" + topic.id, prevPct: -1 };
+  X.runExam(run, $("runner"), esc, (answers, seconds,early) => {
+    if(early){ln.result=null;render();return}
     ln.result = L.toResult(topic.title, answers, seconds);
+    const marks={...study().marks};
+    answers.forEach((a,i)=>{if(ln.result.answers[i].correct)marks[a.q.id]=true});
+    storeStudy({marks,sessions:[{topic:topic.id,at:Date.now(),total:answers.length,correct:ln.result.answers.filter(x=>x.correct).length},...(study().sessions||[])].slice(0,300)});
     render();
   });
 }
@@ -791,20 +1001,53 @@ function practiceDialog(topic) {
 }
 
 document.addEventListener("click", (e) => {
+  const face=e.target.closest("[data-flip-scroll]");
+  if(face){
+    const open=face.getAttribute("aria-expanded")==="true";
+    face.setAttribute("aria-expanded",String(!open));
+    face.querySelector(".fhint").hidden=!open;
+    face.querySelector(".fback").hidden=open;
+    return;
+  }
   const b = e.target.closest("[data-ln]");
   if (!b || !M || !L || tab !== "learn") return;
   e.preventDefault();
+  if(!["flip","size"].includes(b.dataset.ln))stopReading();
   const act = b.dataset.ln, subjects = learnSubjects();
   const subject = subjects.find((s) => s.id === ln.sid), topic = subject?.topics.find((t) => t.id === ln.tid);
   const reset = () => { ln.idx = 0; ln.flipped = false; ln.order = null; ln.result = null; };
-  if (act === "home") { ln.sid = null; ln.tid = null; reset(); }
+  if(act==="stats"){ln.stats=true;render();return}
+  if(act==="quick"){
+    ln.result=null;
+    const items=subjects.flatMap(s=>s.topics.flatMap(t=>t.items)).filter(i=>i.qs.length);
+    const learned=learnedSet(),fresh=items.filter(x=>!learned.has(x.id));
+    const picks=[...new Set([...L.shuffle(fresh.filter(x=>x.mine)).slice(0,2),...L.shuffle(fresh.length>=5?fresh:items)])].slice(0,5);
+    return startLearnPractice({id:"quick5",title:"Quick 5",items:picks},5);
+  }
+  if(act==="resume"){const s=study();reset();Object.assign(ln,{sid:s.sid,tid:s.tid,idx:s.idx||0,mode:s.mode||0});render();return}
+  if(act==="got"){
+    const scroll=document.querySelector(".scrollDeck")?.scrollTop||0;
+    markCard(b.dataset.id);
+    if(topic&&ln.mode===0){ln.idx=Math.min(ln.idx+1,topic.items.length-1);ln.flipped=false}
+    render();if(scroll&&document.querySelector(".scrollDeck"))document.querySelector(".scrollDeck").scrollTop=scroll;return;
+  }
+  if(act==="print"){
+    const old=ln.mode;ln.mode=1;render();
+    window.print();ln.mode=old;render();return;
+  }
+  if(act==="size"){
+    const scale=Number(study().size||100);
+    const size=scale>=150?85:scale+15;
+    storeStudy({size});document.body.style.setProperty("--studySize",size+"%");return;
+  }
+  if (act === "home") { ln.stats=false;ln.sid = null; ln.tid = null; reset(); }
   else if (act === "subject") { ln.sid = b.dataset.sid; ln.tid = null; reset(); }
   else if (act === "open") {
     ui.q = ""; reset(); ln.sid = b.dataset.sid; ln.tid = b.dataset.tid || null;
     const t = subjects.find((s) => s.id === ln.sid)?.topics.find((x) => x.id === ln.tid);
     if (t) ln.mode = t.listView ? 1 : 0;
   }
-  else if (act === "mode") { ln.mode = Number(b.dataset.mode); ln.idx = 0; ln.flipped = false; }
+  else if (act === "mode") { ln.mode = Number(b.dataset.mode); ln.flipped = false; }
   else if (act === "flip") return flipCard();
   else if (act === "next") { ln.idx++; ln.flipped = false; }
   else if (act === "prev") { ln.idx = Math.max(0, ln.idx - 1); ln.flipped = false; }
@@ -819,10 +1062,10 @@ document.addEventListener("click", (e) => {
   render();
 });
 document.addEventListener("keydown", (e) => {
-  if (tab !== "learn" || !M || !L || ln.mode !== 0 || !ln.tid || document.querySelector("dialog[open]") || !$("runner").classList.contains("hide")) return;
-  if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
+  if (tab !== "learn" || ln.result || !M || !L || ln.mode !== 0 || !ln.tid || document.querySelector("dialog[open]") || !$("runner").classList.contains("hide")) return;
+  if (/^(input|textarea|select|button|summary)$/i.test(e.target.tagName)) return;
   if (e.key === " ") { e.preventDefault(); flipCard(); }
-  else if (e.key === "ArrowRight") { ln.idx++; ln.flipped = false; render(); }
+  else if (e.key === "ArrowRight") { ln.idx=Math.min(ln.idx+1,(ln.order?.length||learnSubjects().find(s=>s.id===ln.sid)?.topics.find(t=>t.id===ln.tid)?.items.length||1)-1); ln.flipped = false; render(); }
   else if (e.key === "ArrowLeft") { ln.idx = Math.max(0, ln.idx - 1); ln.flipped = false; render(); }
 });
 
@@ -1045,11 +1288,16 @@ async function saveScan() {
 })();
 
 function challenges() {
-  const list = M.challenges.filter((r) => has(r.title));
-  const avg = M.challenges.length ? Math.round(M.challenges.reduce((n, r) => n + pct(r.score, r.max), 0) / M.challenges.length) : 0;
+  const combined=[...M.challenges,...(X?webExams:[]).filter(r=>!M.challenges.some(x=>x.id===r.id)).map(r=>({...r,answers:X.view(r).answers.map(a=>({...a,correct:a.answer}))}))].sort((a,b)=>b.at-a.at);
+  const list = combined.filter(r=>has(r.title));
+  const avg = combined.length ? Math.round(combined.reduce((n, r) => n + pct(r.score, r.max), 0) / combined.length) : 0;
   const hub = `<div class="tiles" style="margin-bottom:8px">${tile("exam", `${examRecords().length} taken`, "Exam", "quiz")}${tile("questions", `${M.folders.length} ${M.folders.length === 1 ? "folder" : "folders"}`, "Questions", "folder")}${tile("games", `${Object.keys(M.game || {}).length} scores`, "Games", "game")}</div>`;
-  return head("Challenges", "Practise, take exams and track your scores.") + hub +
-    `<div class="sec"><h3>History</h3><span class="m">${M.challenges.length} taken &middot; ${avg}% average</span></div>` + searchBox() +
+  const stats=X?.stats(examRecords()),due=X?spacedQuestions().length:0;
+  return head("Challenges","Practice, exams and revision.") + '<button class="mini" style="margin-bottom:12px" data-new="reminder">Daily practice reminder</button>' +
+    (due?` <button class="mini" data-study="spaced">Spaced review · ${due} due</button>`:"")+
+    (stats?`<section class="todayHero"><div><small>${stats.attempts} exams · ${stats.accuracy}% accuracy</small><h2>Quick practice</h2><span>Up to 10 questions · 1 min each</span></div><button class="btn" data-study="practice">Start</button></section>
+      <a href="#mistakes" class="aiLaunch"><i>${ICON.folder}</i><div><b>Mistakes notebook</b><small>${mistakes().length} questions to revisit</small></div>→</a>`:"")+hub +
+    `<div class="sec"><h3>History</h3><span class="m">${combined.length} taken &middot; ${avg}% average</span></div>` + searchBox() +
     `<div class="list">${list.map((r) => `<details><summary>${esc(r.title || r.kind)} <span class="pill ${r.won ? "ok" : "bad"}">${pct(r.score, r.max)}%</span> <span class="m">· ${fmtDT(r.at)} · ${r.score}/${r.max}${r.exp ? " · +" + r.exp + " EXP" : ""}</span></summary><div style="margin-top:10px">${r.answers.map((a, i) => `<div style="margin-bottom:12px"><div class="t">${i + 1}. ${esc(a.question)}</div>${a.options.map((o) => `<div class="opt ${o === a.correct ? "right" : o === a.selected ? "wrong" : ""}">${esc(o)}${o === a.correct ? " ✔" : o === a.selected ? " ✘ your answer" : ""}</div>`).join("")}${!a.selected ? '<div class="opt">Not answered</div>' : ""}</div>`).join("") || '<div class="m">No answer details saved.</div>'}</div></details>`).join("") || '<div class="empty">No challenges taken yet.</div>'}</div>`;
 }
 
@@ -1318,10 +1566,55 @@ document.addEventListener("click", (e) => {
   }
 });
 
+function playDrill(kind){
+  const dialog=document.createElement("dialog");
+  let step=0,timeout,answer="";
+  const random=n=>Math.floor(Math.random()*n);
+  document.body.append(dialog);
+  dialog.onclose=()=>{clearTimeout(timeout);dialog.remove()};
+  function next(){
+    let question;
+    if(kind==="math"){
+      const a=100+random(900),b=100+random(900),add=random(2);
+      answer=String(add?a+b:Math.abs(a-b));
+      question=add?a+" + "+b:Math.max(a,b)+" − "+Math.min(a,b);
+    }else if(kind==="seq"){
+      const a=1+random(50),d=2+random(15),k=random(2);
+      const value=i=>a+d*i+(k?i*i:0);
+      question=[0,1,2,3].map(value).join(", ")+", …";answer=String(value(4));
+    }else{
+      answer=Array.from({length:step+3},()=>random(10)).join("");question=answer;
+    }
+    dialog.innerHTML=`<form><span class="m">Round ${step+1} of 10</span><h2 style="overflow-wrap:anywhere">${question}</h2><input class="field" type="text" inputmode="numeric" autocomplete="off" required aria-label="Your answer"><div class="btnrow"><button class="btn">Check</button><button type="button" class="mini">End game</button></div></form>`;
+    const input=dialog.querySelector("input"),submit=dialog.querySelector(".btn");
+    dialog.querySelector(".mini").onclick=()=>dialog.close();
+    const begin=()=>{submit.disabled=input.disabled=false;input.focus()};
+    if(kind==="digit"){
+      submit.disabled=input.disabled=true;
+      timeout=setTimeout(()=>{dialog.querySelector("h2").textContent="Enter the digits";begin()},2400);
+    }else begin();
+    dialog.onsubmit=e=>{
+      e.preventDefault();if(input.disabled)return;
+      const correct=input.value.trim()===answer;
+      if(correct&&++step<10)return next();
+      const best={...study().best,[kind]:Math.max(study().best?.[kind]||0,step)};
+      storeStudy({best});
+      dialog.innerHTML=`<h2>${step} / 10</h2><p>${correct?"All correct":"Answer · "+answer}</p><p>Best on this browser · ${best[kind]}</p><button class="btn">Done</button>`;
+      dialog.querySelector("button").onclick=()=>{dialog.close();render()};
+    };
+  }
+  dialog.showModal();next();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-drill]");
+  if(b&&tab==="games")playDrill(b.dataset.drill);
+});
+
 function games() {
   const names = { memory: "Pattern Recall (level)", math: "Number Dash", seq: "Sequence Solver", path: "Path Recall (level)", digit: "Digit Recall (level)" };
   const e = Object.entries(M.game);
-  return head("Trakey Game", "Your best scores") +
+  return head("Games", "Ten rounds · Best scores stay on this browser.") +
+    '<div class="tiles">'+["math","seq","digit"].map(k=>`<button class="tile" data-drill="${k}"><div class="badge">${ICON.game}</div><div><b>${names[k]}</b><small>Best · ${Number(study().best?.[k])||0}/10</small></div></button>`).join("")+'</div><h3>Phone scores</h3>' +
     `<div class="grid">${e.map(([k, v]) => `<div class="card stat"><b>${v}</b><span>${esc(names[k] || k)}</span></div>`).join("") || '<div class="empty">No game scores yet.</div>'}</div>`;
 }
 </script>

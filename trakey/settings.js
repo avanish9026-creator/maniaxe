@@ -27,25 +27,27 @@ export async function openSettings({ app, uid, fallback, openDialog, esc, toast,
   try { prefs = JSON.parse((await getDoc(ref)).data()?.data || "{}"); } catch (e) { console.error(e); return toast("Could not load your settings"); }
   const shown = FIELDS.map(([file, key, , , def]) => prefs[file]?.[key]?.v ?? fallback[key] ?? def);
   const body = FIELDS.map(([, key, type, label, , choices], i) => {
-    if (type === "b") return `<label><input type="checkbox" name="${key}" ${shown[i] ? "checked" : ""}> ${label}</label>`;
+    if (type === "b") return `<label class="switchRow"><input type="checkbox" name="${key}" ${shown[i] ? "checked" : ""}> ${label}</label>`;
     if (choices) return `<label>${label}</label><select name="${key}">${choices.map(([v, t]) => `<option value="${v}" ${String(v) === String(shown[i]) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
     return `<label>${label}</label><input type="text" name="${key}" maxlength="120" value="${esc(shown[i])}">`;
-  }).join("");
+  });
+  const sections=[["Profile",0,2],["App appearance",2,5],["Notifications",5,8],["Alert defaults",8,12],["Text size",12,14]];
+  const groups=sections.map(([title,a,b])=>`<section class="oBox"><h3>${title}</h3>${body.slice(a,b).join("")}</section>`).join("");
 
-  openDialog("Profile and settings", `<div class="avatar" style="width:72px;height:72px;margin:6px 0;font-size:28px">${esc((shown[0] || "T").trim().charAt(0).toUpperCase() || "T")}</div><p class="m">To add or change your profile picture, use the Trakey app on your phone. It shows here after the app backs it up.</p>` + body, (form) => {
+  openDialog("Profile and settings", groups, (form) => {
     // only what was changed is written, so other settings stay as they are
     const changes = [];
     FIELDS.forEach(([file, key, type], i) => {
       const v = type === "b" ? form.get(key) !== null : type === "i" ? Number(form.get(key)) : String(form.get(key)).trim();
       if (v !== shown[i] && !(key === "name" && !v)) changes.push([file, key, type, v]);
     });
-    if (!changes.length) return;
-    runTransaction(db, async (tx) => {
+    if (!changes.length) return toast("No changes to save");
+    return runTransaction(db, async (tx) => {
       const old = (await tx.get(ref)).data() || {};
       const now = JSON.parse(old.data || "{}");
       for (const [file, key, t, v] of changes) (now[file] ||= {})[key] = { t, v };
       tx.set(ref, { data: JSON.stringify(now), updatedAt: Math.max(Date.now(), (old.updatedAt || 0) + 1), by: "web" });
-    }).then(() => { saved(Object.fromEntries(changes.map((c) => [c[1], c[3]]))); toast("Saved. Your phone will update."); })
+    }).then(() => { FIELDS.forEach(([,k],i)=>{const c=changes.find(x=>x[1]===k);if(c)shown[i]=c[3]}); saved(Object.fromEntries(changes.map((c) => [c[1], c[3]]))); toast("Saved. Your phone will update."); })
       .catch((e) => { console.error(e); toast("Could not save settings"); });
   });
 }
