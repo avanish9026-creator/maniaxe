@@ -55,7 +55,7 @@ export async function mount(root, firebaseAuth) {
       <div id="cUnlock" hidden><input id="cPw" type="password" placeholder="Backup password" autocomplete="off">
         <label class="m"><input id="cKeep" type="checkbox" checked> Keep unlocked on this computer</label><br><button class="btn" id="cOpen">Open chat</button></div>
       <div id="cChat" hidden><input hidden id="cQ" type="search" placeholder="Search messages"><div hidden id="bulk"><b id="countPicked"></b><button id="copyMany" class="mini">Copy</button><button id="delMany" class="mini">Delete</button><button id="unpick" aria-label="Clear selection" class="mini">✕</button></div><div id="cList"></div>
-        <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend">Send</button></div></div>
+        <div class="send"><textarea id="cText" rows="1" placeholder="Write a message"></textarea><button class="btn" id="cSend" aria-label="Send" title="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></div></div>
     </div>
     `;
   applyLook();

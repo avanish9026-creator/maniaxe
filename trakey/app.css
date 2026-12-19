@@ -594,3 +594,11 @@ body[data-page=organise] #view .tile:last-child{grid-column:1/-1;min-height:92px
 @media print{.autoRead{display:none}}
 .undoBar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--elev);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:8px 14px;margin-top:6px;font-size:14px;flex:none}
 .undoBar .mini{background:var(--blue);color:var(--on-blue);font-weight:700}
+
+#chatview .send{background:var(--card);border:1px solid var(--line);border-radius:23px;padding:4px;gap:3px}
+#chatview .send:focus-within{border-color:var(--blue)}
+#chatview .send #cText{flex:1;width:0;min-height:36px;height:36px;padding:8px 10px;line-height:20px;border:0;outline:0;background:transparent;box-shadow:none}
+#chatview #cSend{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;min-width:0;border-radius:50%;padding:0;margin:0}
+#cList .msg{width:fit-content;overflow-wrap:anywhere}
+#cList .msg .mini{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 9px}
+#cList .msg img{max-width:min(100%,260px);max-height:min(32dvh,230px);object-fit:contain}

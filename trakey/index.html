@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="apple-touch-icon" href="../assets/trakey-logo.png">
 <meta name="theme-color" content="#0A0C10">
-<link rel="stylesheet" href="app.css?v=32">
+<link rel="stylesheet" href="app.css?v=33">
 <script>
 /* apply the saved theme before the page paints (no flash) */
 try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -646,7 +646,7 @@ function render() {
   v.hidden = inChat; $("banner").hidden = inChat || (!liveError && ["plans","expenses","checklist"].includes(tab));
   $("chatview").hidden = !inChat;
   if (inChat) {
-    chatReady ||= import("./chat.js?v=32").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
+    chatReady ||= import("./chat.js?v=33").then((m) => m.mount($("chatview"), auth)).catch((e) => { chatReady = null; toast("My Chat could not load"); console.error(e); });
     return;
   }
   if(["settings","ai"].includes(tab)){
