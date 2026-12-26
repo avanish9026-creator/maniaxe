@@ -15,7 +15,7 @@ export default function UserCard({ person, selecting, selected, onToggle, onNoti
       <div className="ucard-top">
         <Avatar name={person.name} email={person.email} size={44} online={person.online} />
         <div className="ucard-id">
-          <h4>{person.name || "Trakey User"}</h4>
+          <h4>{person.name || "DayBox User"}</h4>
           <p>{person.email || (person.notIndexed ? "Signed in · profile not synced yet" : "No email")}</p>
         </div>
       </div>

@@ -13,7 +13,7 @@ const firebaseConfig = {
   measurementId: "G-NW0840WDX2",
 };
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig, "LBAdmin");
 
 export const auth = getAuth(app);
 

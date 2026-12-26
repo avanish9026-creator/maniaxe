@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-// Dark is the default (like the Trakey app). The choice is remembered in this browser.
+// Dark is the default (like the DayBox app). The choice is remembered in this browser.
 export function useTheme() {
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem("trakey-admin-theme") || "dark"; } catch { return "dark"; } });
   const dark = theme !== "light";

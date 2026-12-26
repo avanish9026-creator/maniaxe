@@ -58,7 +58,7 @@ export default function Inbox() {
                   <div className="mi-top">
                     <div className="row" style={{ gap: 10, flexWrap: "nowrap", minWidth: 0 }}>
                       <Avatar name={item.name} email={item.email} size={30} />
-                      <b>{item.name || "Trakey User"}</b>
+                      <b>{item.name || "DayBox User"}</b>
                     </div>
                     <time title={fmtDateTime(when)}>{timeAgo(when)}</time>
                   </div>

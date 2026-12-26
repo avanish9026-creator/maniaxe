@@ -1,4 +1,4 @@
-/* Trakey Admin. Colours follow the Trakey app design system (v5.1.2): near-black base, soft cards, one sky-blue accent. */
+/* DayBox Admin. Colours follow the DayBox app design system (v5.1.2): near-black base, soft cards, one sky-blue accent. */
 :root {
   --bg: #0a0c10;
   --side: #0f1216;
@@ -524,4 +524,26 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
   .dl-row .list-main { flex: 1 1 calc(100% - 50px); }
   .dl-actions { order: 2; flex: 1 1 auto; justify-content: flex-start; }
   .dl-size { order: 3; min-width: 0; margin-left: auto; }
+}
+
+.mobile-releases{display:none}
+.release-versions>*,.release-gate>*{min-width:0;scroll-margin-top:85px}
+@media(max-width:1150px){
+ .release-versions,.release-gate{grid-template-columns:minmax(0,1fr)!important}
+ .release-versions>:last-child{grid-row:1}
+}
+@media(max-width:900px){
+ .sidebar{height:100vh;height:100dvh}.sidebar .nav{min-height:0;overscroll-behavior:contain}
+ .topbar{gap:8px}.mobile-releases{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--accent)}
+ .topbar .search-trigger{min-width:0;justify-content:center}.search-trigger span{display:none}
+}
+@media(max-width:640px){
+ .release-versions .form-grid,.release-gate .form-grid{grid-template-columns:minmax(0,1fr)!important}
+ .release-versions .list-row{flex-wrap:wrap;gap:10px;padding:14px}
+ .release-versions .list-main{flex:1 1 calc(100% - 52px);overflow-wrap:anywhere}
+ .release-versions .list-end{margin-right:auto;justify-items:start;text-align:left}
+ .release-versions .list-main .row{display:flex;flex-wrap:wrap;overflow:visible}
+ .release-versions .row,.release-gate .row{flex-wrap:wrap}
+ .release-versions .btn,.release-gate .btn{white-space:normal;height:auto;min-height:40px}
+ .release-versions .list-row button{min-width:40px;min-height:40px}
 }

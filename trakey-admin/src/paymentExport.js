@@ -174,7 +174,7 @@ const fit = (text, width, size) => {
  *         colorFor(row, colKey) -> pdf colour string | undefined, emptyText, footer }
  */
 export function buildTablePdf(opts) {
-  const { title, lines = [], cols, rows, colorFor, emptyText = "No records.", footer = "Trakey - confidential" } = opts;
+  const { title, lines = [], cols, rows, colorFor, emptyText = "No records.", footer = "DayBox - confidential" } = opts;
   const pages = [];
   let cur = null;
   let y = 0;
@@ -283,7 +283,7 @@ export function buildPdf(rows, meta = {}) {
     _approved: r.status === "approved",
   }));
   return buildTablePdf({
-    title: "Trakey - Payment Records",
+    title: "DayBox - Payment Records",
     lines: [
       { text: "Generated: " + fmtDateTime(Date.now()) + " IST", gap: 11 },
       { text: "Period: " + (meta.period || "All dates") + "    Statuses: " + (meta.statusLabel || "Approved and Rejected"), gap: 18 },
@@ -298,6 +298,6 @@ export function buildPdf(rows, meta = {}) {
     rows: tableRows,
     colorFor: (r, key) => (key === "status" ? (r._approved ? "0.1 0.45 0.2 rg" : "0.7 0.1 0.1 rg") : undefined),
     emptyText: "No payment records in this selection.",
-    footer: "Trakey payment records - confidential",
+    footer: "DayBox payment records - confidential",
   });
 }

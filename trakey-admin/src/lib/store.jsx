@@ -25,7 +25,7 @@ export function DataProvider({ user, role, children }) {
   const [messages, setMessages] = useState([]);
   const [errors, setErrors] = useState({});
   const [loaded, setLoaded] = useState({});
-  // Real sign-in accounts from Firebase Authentication, through the Trakey Admin API (Worker). Anonymous visitors are only counted.
+  // Real sign-in accounts from Firebase Authentication, through the LB Admin API (Worker). Anonymous visitors are only counted.
   const [authPeople, setAuthPeople] = useState([]);
   const [anonymous, setAnonymous] = useState(0);
   const [authListError, setAuthListError] = useState("");
@@ -90,7 +90,7 @@ export function DataProvider({ user, role, children }) {
       const cur = byId.get(uid) || {};
       byId.set(uid, {
         ...cur, id: uid, uid,
-        name: cur.name || data.displayName || "Trakey User",
+        name: cur.name || data.displayName || "DayBox User",
         email: cur.email || data.email || "",
         lastSeenAt: cur.lastSeenAt || data.updatedAt || null,
       });
@@ -105,7 +105,7 @@ export function DataProvider({ user, role, children }) {
       const cur = byId.get(a.uid);
       if (cur) {
         if (!cur.email && a.email) cur.email = a.email;
-        if ((!cur.name || cur.name === "Trakey User") && a.name) cur.name = a.name;
+        if ((!cur.name || cur.name === "DayBox User") && a.name) cur.name = a.name;
         if (!cur.lastSeenAt && seen) cur.lastSeenAt = seen;
         if (a.createdAt) cur.createdAt = cur.createdAt || a.createdAt;
       } else {
@@ -117,7 +117,7 @@ export function DataProvider({ user, role, children }) {
       if (!cur) return;
       if (!cur.email && pay.email) cur.email = pay.email;
       if (!cur.payCountry && pay.country) cur.payCountry = pay.country;
-      if ((!cur.name || cur.name === "Trakey User") && pay.name) cur.name = pay.name;
+      if ((!cur.name || cur.name === "DayBox User") && pay.name) cur.name = pay.name;
     });
     const proBy = new Map(proDocs.map((p) => [p.id, p]));
     const backupBy = new Map(backups.map((b) => [b.uid, b.data]));

@@ -1,4 +1,4 @@
-// Trakey Pro rules. Keep in step with the app (TrakeyPro.kt) and the website (pro.js).
+// DayBox Pro rules. Keep in step with the app (TrakeyPro.kt) and the website (pro.js).
 import { tsMs } from "./format";
 
 export const PLANS = {

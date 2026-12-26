@@ -4,7 +4,7 @@ import { Badge, Button, Card, Field, KeyValue, Loading, Notice, PageHead, Segmen
 import { db, useStore } from "../lib/store";
 import { fmtDateTime, tsMs } from "../lib/format";
 
-// Paywall settings: Firestore document appConfig/pro. The Trakey app reads it (TrakeyPro.refreshConfig), so no app update is needed.
+// Paywall settings: Firestore document appConfig/pro. The DayBox app reads it (TrakeyPro.refreshConfig), so no app update is needed.
 //   purchasesOpen    boolean  false = no plans / prices / pay buttons ("Pro plans open soon"). Trial, star reward, gifts and existing Pro keep working.
 //   paymentMethod    string   "qr" = QR / UPI screen is the main way to pay.  "payu" = PayU first, QR as the fallback.
 //   trialDays        number   free trial length in days (1 to 365).

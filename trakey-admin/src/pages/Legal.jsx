@@ -2,8 +2,8 @@ import { Button, Card, Icon, PageHead, useBusy } from "../lib/ui";
 
 const LIVE_BASE = "https://maniaxe.in/trakey/";
 const DOCS = [
-  { k: "terms", t: "Terms and Conditions", live: LIVE_BASE + "terms.html", f: "Trakey-Terms-and-Conditions.pdf" },
-  { k: "privacy", t: "Privacy Policy", live: LIVE_BASE + "privacy-policy.html", f: "Trakey-Privacy-Policy.pdf" },
+  { k: "terms", t: "Terms and Conditions", live: LIVE_BASE + "terms.html", f: "DayBox-Terms-and-Conditions.pdf" },
+  { k: "privacy", t: "Privacy Policy", live: LIVE_BASE + "privacy-policy.html", f: "DayBox-Privacy-Policy.pdf" },
 ];
 
 const pdfPath = (d) => import.meta.env.BASE_URL + "legal/" + d.f;

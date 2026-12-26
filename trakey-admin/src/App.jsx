@@ -78,7 +78,7 @@ function Shell({ user, role, onLogout }) {
   return (
     <div className="app">
       <aside className={"sidebar" + (navOpen ? " open" : "")}>
-        <div className="brand"><img src={import.meta.env.BASE_URL + "trakey-logo.png"} alt="" /><div><b>Trakey Admin</b><small>{isOwner ? "Owner" : "Editor"}</small></div></div>
+        <div className="brand"><img src={import.meta.env.BASE_URL + "trakey-logo.png"} alt="" /><div><b>LB Admin</b><small>{isOwner ? "Owner" : "Editor"}</small></div></div>
         <nav className="nav">
           {groups.map(([g, items]) => (
             <div key={g || "top"}>
@@ -103,7 +103,7 @@ function Shell({ user, role, onLogout }) {
       <div className="main">
         <header className="topbar">
           <IconButton className="menu-btn" icon="menu" label="Menu" onClick={() => setNavOpen(true)} />
-          <div className="crumbs">
+          <a className="mobile-releases" href={href("releases")}>Releases</a><div className="crumbs">
             {page === "users" && route[1] ? (<><a href={href("users")}>Users</a><Icon name="right" size={14} /><b>{person?.name || person?.email || "User"}</b></>) : <b>{current?.label || "Overview"}</b>}
           </div>
           <div className="top-spacer" />
@@ -129,11 +129,11 @@ export default function App() {
   const checkAdmin = useCallback(async (u) => {
     if (String(u.email || "").toLowerCase() === ADMIN_EMAIL) { setRole("owner"); setUser(u); return true; }
     try {
-      const snap = await getDoc(doc(db, "adminStaff", u.uid));
+      const snap = await getDoc(doc(db, "adminStaff", u.uid)); if (auth.currentUser?.uid !== u.uid) return false;
       const d = snap.exists() ? snap.data() : null;
-      if (d && d.role === "editor" && d.active !== false) { setRole("editor"); setUser(u); return true; }
+      if (d && d.role === "editor" && d.active === true) { setRole("editor"); setUser(u); return true; }
     } catch (err) { console.warn("Team access check failed:", err); }
-    setError("This account is not authorized yet. To get access, send this Account ID to the Trakey owner: " + u.uid);
+    setError("This account is not authorized yet. To get access, send this Account ID to the DayBox owner: " + u.uid);
     return false;
   }, []);
 
@@ -141,7 +141,7 @@ export default function App() {
     let cancelled = false;
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (cancelled) return;
-      if (u) await checkAdmin(u); else window.location.replace("/login.html?next=/trakey-admin/");
+      setUser(null); setRole(""); setError(""); if (u) await checkAdmin(u);
       if (!cancelled) setReady(true);
     });
     setPersistence(auth, browserLocalPersistence).catch((e) => console.warn("Auth persistence warning:", e));
@@ -151,15 +151,15 @@ export default function App() {
 
   const google = async () => {
     setError(""); setLoading(true);
-    try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); await checkAdmin(r.user); }
+    try { const provider = new GoogleAuthProvider(); provider.setCustomParameters({prompt:"select_account"}); await signInWithPopup(auth, provider); }
     catch (err) { setError(err.message || "Google sign-in failed."); } finally { setLoading(false); }
   };
   const emailLogin = async (email, password) => {
     setError(""); setLoading(true);
-    try { const r = await signInWithEmailAndPassword(auth, email, password); await checkAdmin(r.user); }
+    try { await signInWithEmailAndPassword(auth, email, password); }
     catch { setError("Invalid email or password."); } finally { setLoading(false); }
   };
-  const logout = async () => { window.location.assign("/login.html?logout=1"); };
+  const logout = async () => { await signOut(auth); };
 
   return (
     <UIProvider>

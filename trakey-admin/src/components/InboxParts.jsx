@@ -42,7 +42,7 @@ export function FeedbackDetail({ item, showUser = true }) {
     <div className="stack-sm">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
-          <h3 style={{ fontSize: 17 }}>{item.name || "Trakey User"}</h3>
+          <h3 style={{ fontSize: 17 }}>{item.name || "DayBox User"}</h3>
           <p className="muted small">{item.email || "No email"} · {item.type || "Rating"}</p>
         </div>
         <span className="stars" title={(item.rating || 0) + " out of 5"}>{stars(item.rating)}</span>
@@ -60,7 +60,7 @@ export function FeedbackDetail({ item, showUser = true }) {
           onClick={() => run("h", () => actions.setFeedbackHandled(item.id, !item.handled), item.handled ? "Marked as new." : "Marked as handled.")}>
           {item.handled ? "Mark as new" : "Mark handled"}
         </Button>
-        <ReplyButton name={item.name} to={item.email} subject="Thanks for your Trakey feedback" body={"Hi " + ((item.name || "").split(" ")[0] || "there") + ",\n\nThank you for your feedback.\n\n"} />
+        <ReplyButton name={item.name} to={item.email} subject="Thanks for your DayBox feedback" body={"Hi " + ((item.name || "").split(" ")[0] || "there") + ",\n\nThank you for your feedback.\n\n"} />
         {showUser && isOwner && item.uid && <Button size="sm" variant="quiet" icon="user" onClick={() => (window.location.hash = href("users", item.uid))}>Open user</Button>}
       </div>
     </div>
@@ -76,7 +76,7 @@ export function ContactDetail({ item, showUser = true }) {
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
           <h3 style={{ fontSize: 17 }}>{item.topic || "Support"}</h3>
-          <p className="muted small">{item.name || "Trakey User"} · {item.email || "No email"}</p>
+          <p className="muted small">{item.name || "DayBox User"} · {item.email || "No email"}</p>
         </div>
         <Badge tone={CONTACT_STATUS[status]?.[1] || "muted"} dot>{CONTACT_STATUS[status]?.[0] || status}</Badge>
       </div>
@@ -89,8 +89,8 @@ export function ContactDetail({ item, showUser = true }) {
         ))}
       </div>
       <div className="row">
-        <ReplyButton name={item.name} to={item.email} subject={"Re: " + (item.topic || "Your message to Trakey")}
-          body={"Hi " + ((item.name || "").split(" ")[0] || "there") + ",\n\nThanks for contacting Trakey.\n\n"} />
+        <ReplyButton name={item.name} to={item.email} subject={"Re: " + (item.topic || "Your message to DayBox")}
+          body={"Hi " + ((item.name || "").split(" ")[0] || "there") + ",\n\nThanks for contacting DayBox.\n\n"} />
         {showUser && isOwner && item.uid && <Button size="sm" variant="quiet" icon="user" onClick={() => (window.location.hash = href("users", item.uid))}>Open user</Button>}
       </div>
     </div>

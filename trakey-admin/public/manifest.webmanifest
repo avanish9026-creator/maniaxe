@@ -1,7 +1,7 @@
 {
-  "name": "Trakey Admin",
-  "short_name": "Trakey Admin",
-  "description": "Trakey administration portal",
+  "name": "LB Admin",
+  "short_name": "LB Admin",
+  "description": "DayBox administration portal",
   "start_url": "/trakey-admin/",
   "scope": "/trakey-admin/",
   "display": "standalone",

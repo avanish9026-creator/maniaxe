@@ -83,13 +83,13 @@ export default function UserDetail({ uid }) {
     const kv = (obj, sk) => rowsOf(obj, sk).map(([k, v]) => [k, v]);
     const sections = [
       { heading: "Profile", kv: [
-        ["Name", person.name || "Trakey User"], ["Email", person.email || "-"], ["Account ID", person.uid],
+        ["Name", person.name || "DayBox User"], ["Email", person.email || "-"], ["Account ID", person.uid],
         ["Status", person.online ? "Online now" : person.lastSeenMs ? "Last seen " + fmtDateTime(person.lastSeenMs) + " IST" : "Offline"],
         ["First signed in", person.createdMs ? fmtDateTime(person.createdMs) + " IST" : "-"],
         ["Location", person.location || "-"],
         ...kv(person, [...skip, "name", "email", "location", "createdAt"]),
       ] },
-      { heading: "Trakey Pro", kv: [
+      { heading: "DayBox Pro", kv: [
         ["Status", pro.label || pro.key || "Free"],
         ["Pro until", pro.key === "lifetime" ? "Forever" : pro.endMs ? fmtDateTime(pro.endMs) + " IST" : "-"],
         ...kv(pro.raw, ["id"]),
@@ -114,7 +114,7 @@ export default function UserDetail({ uid }) {
         })) },
       { heading: "Cloud backup info", kv: person.backup ? kv(person.backup) : [["Backup", "This person has not backed up yet."]] },
     ];
-    downloadBlob(buildPersonPdf({ title: person.name || "Trakey User", subtitle: "Trakey user data - " + (person.email || person.uid), sections }), "trakey-user-" + person.uid + ".pdf");
+    downloadBlob(buildPersonPdf({ title: person.name || "DayBox User", subtitle: "DayBox user data - " + (person.email || person.uid), sections }), "trakey-user-" + person.uid + ".pdf");
     toast("Download started.");
   };
 
@@ -127,7 +127,7 @@ export default function UserDetail({ uid }) {
           <Card>
             <div className="profile-hero">
               <Avatar name={person.name} email={person.email} size={76} online={person.online} />
-              <h2>{person.name || "Trakey User"}</h2>
+              <h2>{person.name || "DayBox User"}</h2>
               <p>{person.email || (person.notIndexed ? "Signed in · profile not synced yet" : "No email saved")}</p>
               {person.email && <CopyEmail email={person.email} label="Copy email address" />}
               <div className="ucard-badges">
@@ -195,7 +195,7 @@ export default function UserDetail({ uid }) {
 
           {tab === "pro" && (
             <div className="stack">
-              <Card title="Trakey Pro">
+              <Card title="DayBox Pro">
                 <div className="pro-box">
                   <span className={"pro-tile" + (pro.hasAccess ? "" : " off")}><Icon name="crown" size={22} /></span>
                   <div>

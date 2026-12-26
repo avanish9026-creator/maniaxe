@@ -10,9 +10,9 @@ export default function Login({ onGoogle, onEmail, loading, error }) {
   return (
     <div className="login">
       <div className="login-art">
-        <div className="brand"><img src={logo} alt="" /><div><b style={{ fontSize: 20 }}>Trakey Admin</b></div></div>
+        <div className="brand"><img src={logo} alt="" /><div><b style={{ fontSize: 20 }}>LB Admin</b></div></div>
         <div>
-          <h2>Run Trakey from <em>one calm place.</em></h2>
+          <h2>Run DayBox from <em>one calm place.</em></h2>
           <p>See every user, approve payments, and message anyone in two taps.</p>
           <div className="login-points">
             <div><Icon name="users" /> A card for every user, with all their controls</div>
@@ -27,7 +27,7 @@ export default function Login({ onGoogle, onEmail, loading, error }) {
         <div className="login-box">
           <img src={logo} alt="" style={{ width: 52, height: 52, borderRadius: 15 }} />
           <h1>Welcome back</h1>
-          <p className="sub">Sign in to the Trakey admin portal.</p>
+          <p className="sub">Sign in to LB Admin.</p>
           <Button className="google-btn" size="lg" disabled={loading} onClick={onGoogle}>Continue with Google</Button>
           <div className="or">OR</div>
           <form className="stack-sm" onSubmit={(e) => { e.preventDefault(); onEmail(email, password); }}>

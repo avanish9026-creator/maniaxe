@@ -30,7 +30,7 @@ export function makeActions(db, actorEmail) {
       tx.set(doc(db, "payments", orderId), {
         uid, email: person.email || "", name: person.name || "", plan: planKey,
         amount: 0, listAmount: plan.price, amountAdjusted: false, gift: true, currency: "INR",
-        utr: "", method: "Gift", country: "", status: "approved", note: "Gifted from Trakey Admin", manual: true,
+        utr: "", method: "Gift", country: "", status: "approved", note: "Gifted from LB Admin", manual: true,
         addedBy: by, createdAt: Timestamp.fromDate(new Date()), reviewedAt: serverTimestamp(),
       });
     });
@@ -161,7 +161,7 @@ export function makeActions(db, actorEmail) {
   const logMessage = (entry) =>
     addDoc(collection(db, "messageHistory"), { ...entry, by, createdAt: serverTimestamp() });
 
-  // Notifications go through the Trakey Admin API (Cloudflare Worker), so no Cloud Functions plan is needed.
+  // Notifications go through the LB Admin API (Cloudflare Worker), so no Cloud Functions plan is needed.
   const sendBroadcast = (title, message, imageUrl = "") =>
     adminApi("/send", { title, message, imageUrl, audience: "all" });
 

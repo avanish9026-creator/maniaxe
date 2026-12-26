@@ -20,7 +20,7 @@ function PushPreview({ title, message }) {
       <div className="push">
         <img src={import.meta.env.BASE_URL + "trakey-logo.png"} alt="" />
         <div>
-          <small>Trakey · now</small>
+          <small>DayBox · now</small>
           <b>{title || "Notification title"}</b>
           <p>{message || "Your message appears here."}</p>
         </div>
@@ -132,7 +132,7 @@ export default function Composer({ recipients, defaultMode = "push", onDone, com
               <Button variant="primary" icon="send" disabled={busy === "push"} onClick={sendPush}>
                 {busy === "push" ? "Sending…" : single ? "Send to " + name : "Send to " + recipients.length + " people"}
               </Button>
-              <span className="small muted">Delivered through the Trakey app. The person needs to have opened the app on their phone at least once.</span>
+              <span className="small muted">Delivered through the DayBox app. The person needs to have opened the app on their phone at least once.</span>
             </div>
             {report && (
               <Notice tone={report.sent > 0 && report.failed === 0 ? "ok" : report.sent > 0 ? "warn" : "bad"}>

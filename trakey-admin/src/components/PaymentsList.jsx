@@ -63,7 +63,7 @@ export function PaymentCard({ item, showUser = true, onShot, onApprove, onEdit, 
       <div className="pay-meta">
         {showUser && (
           <div><span>Customer</span>
-            <b>{item.uid ? <a href={href("users", item.uid)}>{item.name || "Trakey User"}</a> : item.name || "Trakey User"}</b>
+            <b>{item.uid ? <a href={href("users", item.uid)}>{item.name || "DayBox User"}</a> : item.name || "DayBox User"}</b>
             <div className="small muted row" style={{ gap: 4, flexWrap: "nowrap" }}><span style={{ wordBreak: "break-all" }}>{item.email || "No email"}</span><CopyEmail email={item.email} compact /></div>
           </div>
         )}

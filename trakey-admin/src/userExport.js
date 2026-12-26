@@ -1,4 +1,4 @@
-// Whole Trakey user data export (CSV + PDF). Uses the same dependency-free writers as paymentExport.js.
+// Whole DayBox user data export (CSV + PDF). Uses the same dependency-free writers as paymentExport.js.
 import { buildTablePdf, csvFile, fmtAmount, fmtDateTime, tsMs } from "./paymentExport";
 
 const PRO_LIFETIME_MS = 4102444800000; // 1 Jan 2100, how the app marks Lifetime
@@ -65,7 +65,7 @@ export function buildUserRows({ users, proItems, paymentItems, feedbackItems, co
     });
 
     return {
-      name: u.name || "Trakey User",
+      name: u.name || "DayBox User",
       email: u.email || "",
       uid,
       online: isOnline(u),
@@ -139,7 +139,7 @@ export function buildUsersPdf({ rows }) {
     _pro: r.proStatus,
   }));
   return buildTablePdf({
-    title: "Trakey - User Data",
+    title: "DayBox - User Data",
     lines: [
       { text: "Generated: " + fmtDateTime(Date.now()) + " IST", gap: 11 },
       {
@@ -155,6 +155,6 @@ export function buildUsersPdf({ rows }) {
     rows: tableRows,
     colorFor: (r, key) => (key === "pro" && (r._pro === "Active" || r._pro === "Lifetime") ? "0.1 0.45 0.2 rg" : key === "online" && r.online === "Yes" ? "0.1 0.45 0.2 rg" : undefined),
     emptyText: "No users yet.",
-    footer: "Trakey user data - confidential",
+    footer: "DayBox user data - confidential",
   });
 }

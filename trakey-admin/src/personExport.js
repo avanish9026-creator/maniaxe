@@ -96,7 +96,7 @@ export function buildPersonPdf({ title, subtitle, sections }) {
   const stamp = "Generated " + fmtDateTime(Date.now()) + " IST";
   pages.forEach((p, i) => {
     cur = p;
-    text(MARGIN, PAGE_H - 22, "Trakey user data - confidential. " + stamp, { size: 7.5, color: "0.5 g" });
+    text(MARGIN, PAGE_H - 22, "DayBox user data - confidential. " + stamp, { size: 7.5, color: "0.5 g" });
     const label = "Page " + (i + 1) + " of " + pages.length;
     text(PAGE_W - MARGIN - label.length * 4, PAGE_H - 22, label, { size: 7.5, color: "0.5 g" });
   });

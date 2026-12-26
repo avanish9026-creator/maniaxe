@@ -29,7 +29,7 @@ export default function History() {
 
   return (
     <>
-      <PageHead title="Message history" subtitle="Everything published or sent from Trakey Admin, in one place." />
+      <PageHead title="Message history" subtitle="Everything published or sent from LB Admin, in one place." />
       <div className="toolbar"><Segmented value={cat} onChange={setCat} options={cats.map((c) => ({ value: c, label: c === "all" ? "All" : c }))} /></div>
       <Card pad={false}>
         {loading ? <Loading /> : shown.length === 0 ? <Empty icon="clock" title="No history yet" /> : (

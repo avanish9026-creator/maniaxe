@@ -10,29 +10,15 @@ import TemplatePicker from "../components/TemplatePicker";
 const VERSION_RE = /^\d+(\.\d+){0,3}$/;
 const EMPTY_FORM = { version: "", title: "", description: "", releaseNotes: "", downloadUrl: "", pdfUrl: "", releaseDate: "", historyOnly: false };
 
-// The 5.1.2 entry, filled from the changelog PDF that ships with this admin (public/releases).
-const CHANGELOG_512 = {
-  version: "5.1.2",
-  title: "Trakey 5.1.2: the big stable release",
-  description: "My Chat, Scan Hub, a built-in question library, Trakey AI Data, weekly reports, alarm-style alerts, Google Drive backup and a 30-day free Pro trial.",
-  releaseNotes: [
-    "• My Chat: a private, encrypted message-yourself space (never sent to Trakey servers)",
-    "• Scan Hub: turn pages into Learn cards, Questions, text, a summary, a PDF or a My Chat note",
-    "• Built-in Question Library (about 14,000 questions: NTPC, RRB Group D, SSC, paper sets)",
-    "• Trakey AI Data: the AI can answer about your own tasks, notes and goals (on the phone, opt-in)",
-    "• Weekly / Monthly report with a graph, share as PDF or image",
-    "• Alarm-style alerts, Timer, floating calculator, Countdown widget",
-    "• EXP levels and badges, Notebook Analysis",
-    "• Quick add for tasks, rebuilt Calculator, expense PDF / CSV export",
-    "• Google sign-in rewritten, Google Drive backup, faster settings sync",
-    "• Free Pro trial is now 30 days; PayU checkout added",
-    "",
-    "Everything from 4.2.4 to 5.1.2 is in the changelog PDF.",
-  ].join("\n"),
-  downloadUrl: "",
-  pdfUrl: "releases/Trakey-Changelog-4.2.4-to-5.1.2.pdf",
-  releaseDate: "",
-  historyOnly: false,
+const DAYBOX_712 = {
+  "version": "7.2.12",
+  "title": "DayBox 7.2.12",
+  "description": "Focus sessions keep your progress during breaks. Notes now support photos and PDFs.",
+  "releaseNotes": "\u2022 Break time is excluded from focused minutes.\n\u2022 Attach images and PDFs to notes and insert the current time.\n\u2022 Find saved questions in Discover bookmarks.",
+  "downloadUrl": "https://github.com/avanish9026-creator/maniaxe/releases/download/v7.2.12/DayBox-7-2-12.apk",
+  "pdfUrl": "releases/DayBox-7.2.12.pdf",
+  "releaseDate": "",
+  "historyOnly": false
 };
 
 const isHttp = (u) => /^https?:\/\//i.test(u);
@@ -54,8 +40,8 @@ function PdfButtons({ url }) {
       if (!r.ok) throw new Error("status " + r.status);
       const obj = URL.createObjectURL(new Blob([await r.blob()], { type: "application/pdf" }));
       const a = document.createElement("a");
-      const name = decodeURIComponent(href.split("?")[0].split("/").pop() || "trakey-release.pdf");
-      a.href = obj; a.download = /\.pdf$/i.test(name) ? name : "trakey-release.pdf"; document.body.appendChild(a); a.click(); a.remove();
+      const name = decodeURIComponent(href.split("?")[0].split("/").pop() || "daybox-release.pdf");
+      a.href = obj; a.download = /\.pdf$/i.test(name) ? name : "daybox-release.pdf"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(obj), 2000);
     } catch {
       window.open(href, "_blank", "noopener"); // the other site blocks reading the file here, so let the browser open it
@@ -86,7 +72,7 @@ function Updates() {
     setErr("");
     const u = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
     if (!u.version || !u.title || !u.description) return setErr("Version, title and description are required.");
-    if (!VERSION_RE.test(u.version)) return setErr("Version looks wrong. Use numbers like 5.1.2.");
+    if (!VERSION_RE.test(u.version)) return setErr("Version looks wrong. Use numbers like 7.2.12.");
     const left = leftover(u.title, u.description, u.releaseNotes);
     if (left) return setErr("Fill in " + left + " before publishing.");
     if (u.downloadUrl && !isHttp(u.downloadUrl)) return setErr("Download URL must start with http:// or https://");
@@ -101,7 +87,7 @@ function Updates() {
       version: u.version || "", title: u.title || "", description: u.description || "", releaseNotes: u.releaseNotes || "",
       downloadUrl: u.downloadUrl || "", pdfUrl: u.pdfUrl || "", releaseDate: u.releaseDate || istDay(tsMs(u.publishedAt)), historyOnly: u.active === false,
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(()=>document.querySelector(".release-versions > :first-child")?.scrollIntoView({block:"start"}));
   };
 
   const remove = async (u) => {
@@ -110,18 +96,18 @@ function Updates() {
   };
 
   return (
-    <div className="cols-2" style={{ gridTemplateColumns: "minmax(0, 520px) minmax(0, 1fr)" }}>
+    <div className="cols-2 release-versions" style={{ gridTemplateColumns: "minmax(0, 520px) minmax(0, 1fr)" }}>
       <Card title={editId ? "Edit this version" : "Publish or add a version"} subtitle={editId ? "Saving changes the entry in place." : "A new update shows as a “What's new” card in the app. You can also add older versions as history."}>
         <form className="stack-sm" onSubmit={submit}>
           <div className="row">
             <Button size="sm" variant={showTpl ? "soft" : "default"} icon="file" onClick={() => setShowTpl((v) => !v)}>{showTpl ? "Hide ready-made updates" : "Ready-made updates"}</Button>
-            {!editId && <Button size="sm" icon="rocket" onClick={() => { setF(CHANGELOG_512); setShowTpl(false); }}>Fill 5.1.2 from changelog</Button>}
+            {!editId && <Button size="sm" icon="rocket" onClick={() => { setF(DAYBOX_712); setShowTpl(false); }}>Fill 7.2.12</Button>}
             {editId && <Button size="sm" variant="quiet" icon="x" onClick={reset}>Cancel edit</Button>}
           </div>
           {showTpl && <TemplatePicker kind="update" onUse={(x) => { setF((p) => ({ ...p, version: x.version || p.version, title: x.t, description: x.d, releaseNotes: x.n })); setShowTpl(false); }} />}
           <div className="form-grid" style={{ gridTemplateColumns: "130px 1fr" }}>
-            <Field label="Version"><input value={f.version} maxLength={30} onChange={(e) => set("version", e.target.value)} placeholder="5.2.0" /></Field>
-            <Field label="Title"><input value={f.title} maxLength={120} onChange={(e) => set("title", e.target.value)} placeholder="Trakey 5.2 is here" /></Field>
+            <Field label="Version"><input value={f.version} maxLength={30} onChange={(e) => set("version", e.target.value)} placeholder="7.2.12" /></Field>
+            <Field label="Title"><input value={f.title} maxLength={120} onChange={(e) => set("title", e.target.value)} placeholder="DayBox 7.2.12" /></Field>
           </div>
           <Field label="Short description"><textarea rows={3} value={f.description} maxLength={500} onChange={(e) => set("description", e.target.value)} placeholder="Briefly describe what this update brings." /></Field>
           <Field label="What's new (release notes)"><textarea rows={6} value={f.releaseNotes} maxLength={3000} onChange={(e) => set("releaseNotes", e.target.value)} placeholder={"• New Goals improvements\n• Faster Notes loading\n• Bug fixes"} /></Field>
@@ -189,8 +175,8 @@ function Gate() {
     setErr("");
     const rec = form.recommendedVersion.trim();
     const url = form.downloadUrl.trim();
-    if (min && !VERSION_RE.test(min)) return setErr("Required version looks wrong. Use numbers like 5.1.2.");
-    if (rec && !VERSION_RE.test(rec)) return setErr("Recommended version looks wrong. Use numbers like 5.1.2.");
+    if (min && !VERSION_RE.test(min)) return setErr("Required version looks wrong. Use numbers like 7.2.12.");
+    if (rec && !VERSION_RE.test(rec)) return setErr("Recommended version looks wrong. Use numbers like 7.2.12.");
     if (url && !/^https:\/\//i.test(url)) return setErr("The download link must start with https://");
     if (blocking && !(await confirm({ title: "Block old versions?", body: "Everyone on a version below " + min + " will be blocked until they update.", confirmLabel: "Save and block", danger: true }))) return;
     await run("save", async () => {
@@ -204,7 +190,7 @@ function Gate() {
 
   if (loading) return <Loading />;
   return (
-    <div className="cols-2" style={{ gridTemplateColumns: "minmax(0, 560px) minmax(0, 1fr)" }}>
+    <div className="cols-2 release-gate" style={{ gridTemplateColumns: "minmax(0, 560px) minmax(0, 1fr)" }}>
       <Card title="Update gate" subtitle="Ask people to update the app, or block versions that are too old.">
         <div className="stack-sm">
           {!exists && <Notice>Nothing saved yet, so no one is asked to update.</Notice>}

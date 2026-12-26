@@ -25,11 +25,11 @@ export default function Team() {
     const ok = await run("add", async () => {
       await setDoc(doc(db, "adminStaff", uid), { role: "editor", active: true, name: form.name.trim(), email: form.email.trim(), addedBy: user?.email || "", addedAt: serverTimestamp() });
       return true;
-    }, "Added. They can sign in to Trakey Admin now.");
+    }, "Added. They can sign in to LB Admin now.");
     if (ok) setForm({ uid: "", name: "", email: "" });
   };
 
-  const toggle = (m) => run(m.id, () => updateDoc(doc(db, "adminStaff", m.id), { active: m.active === false }));
+  const toggle = (m) => run(m.id, () => updateDoc(doc(db, "adminStaff", m.id), { active: m.active !== true }));
   const remove = async (m) => {
     if (await confirm({ title: "Remove " + (m.name || m.id) + "?", body: "They lose access immediately.", confirmLabel: "Remove", danger: true }))
       run(m.id, () => deleteDoc(doc(db, "adminStaff", m.id)), "Removed.");
@@ -42,7 +42,7 @@ export default function Team() {
       <div className="cols-2">
         <Card title="Add an editor">
           <ol className="steps">
-            <li>Ask them to open Trakey Admin and sign in with Google. It says they are not authorized and shows an <b>Account ID</b>.</li>
+            <li>Ask them to open LB Admin and sign in with Google. It says they are not authorized and shows an <b>Account ID</b>.</li>
             <li>They send you that ID. Paste it here with their name.</li>
             <li>They sign in again and see the editor tools.</li>
           </ol>
@@ -63,8 +63,8 @@ export default function Team() {
                 <div className="list-row" key={m.id}>
                   <Avatar name={m.name} size={38} />
                   <div className="list-main"><b>{m.name || "Unnamed"}</b><span>{m.email || "No email"} · {m.id}</span></div>
-                  <Badge tone={m.active === false ? "warn" : "ok"} dot>{m.active === false ? "Paused" : "Active"}</Badge>
-                  <Button size="sm" variant="quiet" disabled={busy === m.id} onClick={() => toggle(m)}>{m.active === false ? "Resume" : "Pause"}</Button>
+                  <Badge tone={m.active !== true ? "warn" : "ok"} dot>{m.active !== true ? "Paused" : "Active"}</Badge>
+                  <Button size="sm" variant="quiet" disabled={busy === m.id} onClick={() => toggle(m)}>{m.active !== true ? "Resume" : "Pause"}</Button>
                   <Button size="sm" variant="danger" disabled={busy === m.id} onClick={() => remove(m)}>Remove</Button>
                 </div>
               ))}

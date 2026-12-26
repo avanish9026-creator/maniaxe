@@ -64,7 +64,7 @@ export const initialOf = (name, email) =>
 
 export const firstName = (name, email) => {
   const n = String(name || "").trim();
-  if (n && n !== "Trakey User") return n.split(/\s+/)[0];
+  if (n && n !== "DayBox User") return n.split(/\s+/)[0];
   const e = String(email || "").split("@")[0];
   return e || "there";
 };

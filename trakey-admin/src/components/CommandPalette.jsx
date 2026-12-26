@@ -61,7 +61,7 @@ export default function CommandPalette({ pages, onClose }) {
                 <button type="button" className={"palette-item" + (i === idx ? " on" : "")} onMouseEnter={() => setIdx(i)} onClick={() => choose(r)}>
                   {r.type === "person" ? <Avatar name={r.person.name} email={r.person.email} size={34} /> : <span className="tl-ic accent"><Icon name={r.icon} size={17} /></span>}
                   <span>
-                    <b>{r.type === "person" ? r.person.name || "Trakey User" : r.label}</b>
+                    <b>{r.type === "person" ? r.person.name || "DayBox User" : r.label}</b>
                     <small>{r.type === "person" ? r.person.email || r.person.uid : r.hint}</small>
                   </span>
                 </button>

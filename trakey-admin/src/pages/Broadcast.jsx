@@ -17,7 +17,7 @@ function PushPreview({ title, message }) {
       <div className="phone-date">{now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}</div>
       <div className="push">
         <img src={import.meta.env.BASE_URL + "trakey-logo.png"} alt="" />
-        <div><small>Trakey · now</small><b>{title || "Notification title"}</b><p>{message || "Your message appears here."}</p></div>
+        <div><small>DayBox · now</small><b>{title || "Notification title"}</b><p>{message || "Your message appears here."}</p></div>
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ export default function Broadcast() {
     if (kind === "announcement" && actionUrl.trim() && !/^https?:\/\//i.test(actionUrl.trim())) return setError("The action URL must start with http:// or https://");
 
     const ok = await confirm({
-      title: kind === "push" ? "Send to every Trakey user?" : "Publish this announcement?",
+      title: kind === "push" ? "Send to every DayBox user?" : "Publish this announcement?",
       body: kind === "push" ? "Everyone with the app gets this push notification on their phone right away. It cannot be taken back." : "It appears inside the app for all users.",
       confirmLabel: kind === "push" ? "Send to everyone" : "Publish",
     });
@@ -80,7 +80,7 @@ export default function Broadcast() {
 
   return (
     <>
-      <PageHead title="Broadcast" subtitle="Message every Trakey user at once. To message one person, open them from Users." />
+      <PageHead title="Broadcast" subtitle="Message every DayBox user at once. To message one person, open them from Users." />
 
       <div className="cols-main">
         <Card>
@@ -98,7 +98,7 @@ export default function Broadcast() {
               if (kind === "announcement") { if (x.type) setType(x.type); setActionText(x.btn || ""); setActionUrl(x.btn ? x.link : ""); }
               setShowTpl(false);
             }} />}
-            <Field label="Title"><input value={title} maxLength={kind === "push" ? 100 : 120} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "push" ? "Example: Trakey 5.2 is here" : "Announcement title"} /></Field>
+            <Field label="Title"><input value={title} maxLength={kind === "push" ? 100 : 120} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "push" ? "Example: DayBox 5.2 is here" : "Announcement title"} /></Field>
             <Field label="Message">
               <textarea rows={kind === "push" ? 5 : 7} value={message} maxLength={kind === "push" ? 500 : 2000} onChange={(e) => setMessage(e.target.value)} placeholder="Write the message" />
               <span className="counter">{message.length}/{kind === "push" ? 500 : 2000}</span>

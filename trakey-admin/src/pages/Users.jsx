@@ -89,7 +89,7 @@ export default function Users() {
       {authListError && (
         <div style={{ marginBottom: 16 }}>
           <Notice tone="warn">
-            Could not read the sign-in list ({authListError}). Check that the Trakey Admin API Worker is deployed.{" "}
+            Could not read the sign-in list ({authListError}). Check that the LB Admin API Worker is deployed.{" "}
             <button type="button" className="btn btn-soft btn-sm" onClick={reloadAuthList}>Try again</button>
           </Notice>
         </div>

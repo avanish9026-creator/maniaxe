@@ -78,7 +78,7 @@ export default function Overview() {
 
   return (
     <>
-      <PageHead title={greet + ", " + name} subtitle="Here is what is happening in Trakey right now.">
+      <PageHead title={greet + ", " + name} subtitle="Here is what is happening in DayBox right now.">
         <Button variant="primary" icon="bell" onClick={() => go("broadcast")}>Notify everyone</Button>
         <Button icon="megaphone" onClick={() => go("broadcast")}>New announcement</Button>
       </PageHead>
@@ -127,7 +127,7 @@ export default function Overview() {
                   {stats.expiring.slice(0, 6).map((p) => (
                     <a key={p.uid} className="list-row link" href={href("users", p.uid)}>
                       <Avatar name={p.name} email={p.email} size={36} />
-                      <div className="list-main"><b>{p.name || "Trakey User"}</b><span>{p.email || p.uid}</span></div>
+                      <div className="list-main"><b>{p.name || "DayBox User"}</b><span>{p.email || p.uid}</span></div>
                       <div className="list-end"><Badge tone="warn">{daysLeft(p.pro.endMs) <= 0 ? "Ends today" : daysLeft(p.pro.endMs) + (daysLeft(p.pro.endMs) === 1 ? " day left" : " days left")}</Badge><span>{p.pro.label}</span></div>
                     </a>
                   ))}
@@ -150,7 +150,7 @@ export default function Overview() {
                 {people.slice(0, 6).map((p) => (
                   <a key={p.uid} className="list-row link" href={href("users", p.uid)}>
                     <Avatar name={p.name} email={p.email} size={36} online={p.online} />
-                    <div className="list-main"><b>{p.name || "Trakey User"}</b><span>{p.email || "profile not synced yet"} · {p.online ? "active now" : timeAgo(p.lastSeenMs)}</span></div>
+                    <div className="list-main"><b>{p.name || "DayBox User"}</b><span>{p.email || "profile not synced yet"} · {p.online ? "active now" : timeAgo(p.lastSeenMs)}</span></div>
                     <ProBadge pro={p.pro} />
                   </a>
                 ))}

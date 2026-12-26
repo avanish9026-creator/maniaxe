@@ -1,4 +1,7 @@
-# Trakey Admin (new design)
+# LB Admin
+
+The included index.html loads the ready-to-serve bundle. For a fresh Vite build, in a working copy replace the compiled module script with <script type="module" src="/src/main.jsx"></script> and remove the compiled CSS link. Then follow the build instructions below.
+
 
 Full-width admin portal. Same Firebase project, same data, same sign-in rules as before.
 
