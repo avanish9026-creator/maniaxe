@@ -3,7 +3,8 @@ import { Button, Card, Empty, Icon, PageHead, useCopy } from "../lib/ui";
 
 // Dropbox links for every build, source and asset file. To add or change one, edit this list and rebuild.
 // g = group heading, f = file name, s = file size (as Dropbox shows it), u = Dropbox share link.
-const FILES = [
+const FILES = [{"g": "DayBox", "f": "LB-Admin-1.zip", "s": "Drive", "u": "https://drive.google.com/file/d/1eLAytnjlGPkyAQQd6HyMjVNZccJJPsDS/view?usp=drive_link"},{"g": "DayBox", "f": "DBX-SRC-7212.zip", "s": "Drive", "u": "https://drive.google.com/file/d/1s81uC0sUrRpG94069I_I53OMbK75PFi4/view?usp=drive_link-----"},{"g": "App installers (APK)", "f": "DayBox-7-2-12.apk", "s": "Drive", "u": "https://drive.google.com/file/d/1Z3rmLqfylvG6uidjZ_aGpRG1jnQ9m0ja/view?usp=drive_link"},{"g": "Maniaxe", "f": "Railpace.zip", "s": "Drive", "u": "https://drive.google.com/file/d/1rORb5Wt-VpTa5dcHkVIFbeUkDJT_qLT-/view?usp=sharing"},{"g": "DayBox", "f": "DayBox-logo.png", "s": "Drive", "u": "https://drive.google.com/file/d/1Y2jhNZw7NZF3WyLdMyXg2RArSGX_OsuK/view?usp=drive_link"},{"g": "Maniaxe", "f": "MNX-DBX-7212.zip", "s": "Drive", "u": "https://drive.google.com/file/d/1B_yO1FF4PElNC6DzkaFqqGyyJ-NkZSTY/view?usp=sharing"},
+
   {"g": "App installers (APK)", "f": "Ledra-1-2-3.apk", "s": "17.27 MB", "u": "https://www.dropbox.com/scl/fi/68c7yg3fuxlknemc84ycz/Ledra-1-2-3.apk?rlkey=5wwegvixpb2p9ejj40jhc46gv&st=278kfe7s&dl=0"},
   {"g": "App installers (APK)", "f": "Reelingo_D-0-1.apk", "s": "112.36 MB", "u": "https://www.dropbox.com/scl/fi/mvyckz4pzkbfyg8mturrx/Reelingo_D-0-1.apk?rlkey=2iasjka1rt4q2qeby27ftyeqw&st=olgwhw4w&dl=0"},
   {"g": "App installers (APK)", "f": "DayBox-7-2-12.apk", "s": "GitHub", "u": "https://github.com/avanish9026-creator/maniaxe/releases/download/v7.2.12/DayBox-7-2-12.apk"},
@@ -41,7 +42,7 @@ const FILES = [
 const GROUPS = ["App installers (APK)", "DayBox", "Ledra", "Reelingo", "Maniaxe", "T-Labs", "TLP bundles"];
 
 // Dropbox share links end in dl=0 (opens a preview page). dl=1 makes the same link download straight away.
-const direct = (u) => u.replace(/([?&])dl=0/, "$1dl=1");
+const direct = (u) => u.startsWith("https://drive.google.com/file/d/") ? "https://drive.google.com/uc?export=download&id="+encodeURIComponent(u.split("/")[5]) : u.replace(/([?&])dl=0/, "$1dl=1");
 
 export default function Downloads() {
   const [q, setQ] = useState("");
@@ -68,7 +69,7 @@ export default function Downloads() {
           <Card key={g} title={g} subtitle={rows.length + (rows.length === 1 ? " file" : " files")} className="mb">
             <div className="list">
               {rows.map((f) => (
-                <div className="list-row dl-row" key={f.f}>
+                <div className="list-row dl-row" key={f.u}>
                   <span className="tl-ic accent"><Icon name="file" size={16} /></span>
                   <div className="list-main">
                     <b className="mono">{f.f}</b>
