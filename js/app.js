@@ -8,7 +8,7 @@ const PRODUCTS = [
   { id: "typing", name: "Maniaxe Typing", blurb: "Typing test, practice and custom drills", logo: "assets/logo-192.png",
     links: [{ label: "Open", href: "index.html" }] },
   { id: "trakey", name: "DayBox", blurb: "Notes, tasks, goals, habits and exams", logo: "assets/trakey-logo.png",
-    links: [{ label: "Web app", href: "trakey/" }, { label: "Get the app", href: "app.html" }] },
+    links: [{ label: "Web app", href: "daybox/" }, { label: "Get the app", href: "app.html" }] },
   { id: "ledra", name: "Ledra", blurb: "Payment records, funds, team and invoices", logo: "assets/ledra-logo.svg",
     links: [{ label: "Web app", href: "ledra/" }, { label: "Get the app", href: "ledra.html" }] }
 ];
@@ -143,7 +143,7 @@ function renderFooter() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>
               DayBox APK
             </a>
-            <a class="footer-admin-pill" href="trakey-admin/" title="LB Admin (authorized admins only)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>LB Admin</a>
+            <a class="footer-admin-pill" href="lb-admin/" title="LB Admin (authorized admins only)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>LB Admin</a>
           </li>
           <li>
             <a href="${MANIAXE_LINKS.ledraApk}" id="footerLedraApkLink" data-link="ledraApk" rel="noopener">
