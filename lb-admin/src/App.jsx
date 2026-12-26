@@ -78,7 +78,7 @@ function Shell({ user, role, onLogout }) {
   return (
     <div className="app">
       <aside className={"sidebar" + (navOpen ? " open" : "")}>
-        <div className="brand"><img src={import.meta.env.BASE_URL + "trakey-logo.png"} alt="" /><div><b>LB Admin</b><small>{isOwner ? "Owner" : "Editor"}</small></div></div>
+        <div className="brand"><img src={import.meta.env.BASE_URL + "lb-mark.png"} alt="" /><div><b>LB Admin</b><small>{isOwner ? "Owner" : "Editor"}</small></div></div>
         <nav className="nav">
           {groups.map(([g, items]) => (
             <div key={g || "top"}>

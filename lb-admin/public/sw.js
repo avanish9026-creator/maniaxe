@@ -1,7 +1,7 @@
 // LB Admin service worker: keeps the installed app opening fast, but always prefers the network
 // so a new deploy shows up on the next open (no more "old version still shows").
-const CACHE_NAME = "lb-admin-shell-lb712";
-const APP_SHELL = ["/lb-admin/", "/lb-admin/logo-192.png"];
+const CACHE_NAME = "lb-admin-shell-lb712b";
+const APP_SHELL = ["/lb-admin/", "/lb-admin/lb-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

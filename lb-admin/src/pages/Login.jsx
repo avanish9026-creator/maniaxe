@@ -6,7 +6,7 @@ export default function Login({ onGoogle, onEmail, loading, error }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [dark, toggleTheme] = useTheme();
-  const logo = import.meta.env.BASE_URL + "trakey-logo.png";
+  const logo = import.meta.env.BASE_URL + "lb-mark.png";
   return (
     <div className="login">
       <div className="login-art">

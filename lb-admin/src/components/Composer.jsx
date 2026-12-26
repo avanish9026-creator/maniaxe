@@ -18,7 +18,7 @@ function PushPreview({ title, message }) {
       <div className="phone-time">{now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })}</div>
       <div className="phone-date">{now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}</div>
       <div className="push">
-        <img src={import.meta.env.BASE_URL + "trakey-logo.png"} alt="" />
+        <img src={import.meta.env.BASE_URL + "lb-mark.png"} alt="" />
         <div>
           <small>DayBox · now</small>
           <b>{title || "Notification title"}</b>
