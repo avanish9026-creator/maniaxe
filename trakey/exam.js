@@ -2,7 +2,7 @@ export const MAX_RUN=250;
 export const requiredAnswers=n=>Math.max(1,Math.ceil(n*30/100));
 export const eligibleRun=answers=>answers.filter(a=>a.selected.trim()).length>=requiredAnswers(answers.length);
 export const runSize=(n,ex)=>Math.min(n,MAX_RUN,ex.qLimit?Math.max(1,Math.floor(ex.qCount)||1):MAX_RUN);
-// Trakey Web: Exam. Same rules as the Exam in the Trakey app (Challenges tab > Exam).
+// DayBox Web: Exam. Same rules as the Exam in the DayBox app (Challenges tab > Exam).
 // Pure logic + HTML builders + the full-screen runner. No Firebase in here.
 
 export const NEG_VALUES = [1, 0.5, 1 / 3, 0.25];

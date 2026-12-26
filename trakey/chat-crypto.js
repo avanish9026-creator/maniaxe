@@ -1,4 +1,4 @@
-// Reads Trakey My Chat backups. Same formats as TrakeyChatStore.kt. Everything stays in the browser.
+// Reads DayBox My Chat backups. Same formats as TrakeyChatStore.kt. Everything stays in the browser.
 const C = globalThis.crypto.subtle, text = new TextDecoder();
 const unb64 = (s) => Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0));
 const aes = (raw) => C.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);

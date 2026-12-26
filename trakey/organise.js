@@ -81,7 +81,7 @@ export function organiser(view,key,rows,mutate,h,head,auth){
     };
     dialog.showModal();
   }
-  let html=line("<div>"+head(titles[key],cal?"Events sync with Trakey on your phone when sync is enabled.":plan?"Saved to your web account. Plan entries do not trigger reminders.":"Saved to your web account. Phone changes are separate.")+"</div>",btn("+ New "+noun,()=>edit(),"btn"));
+  let html=line("<div>"+head(titles[key],cal?"Events sync with DayBox on your phone when sync is enabled.":plan?"Saved to your web account. Plan entries do not trigger reminders.":"Saved to your web account. Phone changes are separate.")+"</div>",btn("+ New "+noun,()=>edit(),"btn"));
   let visible=rows;
   if(cal){
     const d=date(selected),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1);

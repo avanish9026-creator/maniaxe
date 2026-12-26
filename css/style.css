@@ -852,7 +852,7 @@ table.key-table kbd{ font-family: var(--font-mono); background: var(--surface-2)
 }
 
 /* ==========================================================================
-   APPS LAUNCHER (header) — Typing / Trakey / Ledra
+   APPS LAUNCHER (header) — Typing / DayBox / Ledra
    ========================================================================== */
 
 .apps-wrap{ position:relative; }
@@ -893,14 +893,14 @@ table.key-table kbd{ font-family: var(--font-mono); background: var(--surface-2)
   .apps-wrap{ display:none; }
 }
 
-/* footer: admin link nested under the Trakey APK link */
+/* footer: admin link nested under the DayBox APK link */
 .footer-col li > a.footer-sublink{
   margin:7px 0 0 23px; font-size:.78rem; color:var(--text-dim);
 }
 .footer-col li > a.footer-sublink:hover{ color:var(--accent); }
 
 /* ==========================================================================
-   PRODUCT PAGES — download buttons + web app strip (Trakey, Ledra)
+   PRODUCT PAGES — download buttons + web app strip (DayBox, Ledra)
    ========================================================================== */
 
 .dl-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:28px; }
@@ -937,7 +937,7 @@ table.key-table kbd{ font-family: var(--font-mono); background: var(--surface-2)
 /* keep the feature cards aligned with the main card (the generic .section class zeroes side padding) */
 .app-feature-section{ padding-left:24px; padding-right:24px; }
 
-/* footer: Trakey APK row with a separate Admin pill beside it */
+/* footer: DayBox APK row with a separate Admin pill beside it */
 .footer-col li.footer-apk-row{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .footer-col li > a.footer-admin-pill{
   display:inline-flex; align-items:center; gap:5px; margin:0; padding:2px 9px;

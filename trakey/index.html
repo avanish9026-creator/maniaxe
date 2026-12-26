@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Trakey Web</title>
-<meta name="description" content="Trakey Web by Maniaxe: view and manage your Trakey notes, tasks, goals, habits and exams on a bigger screen.">
+<title>DayBox Web</title>
+<meta name="description" content="DayBox Web by LB Studio: view and manage your DayBox notes, tasks, goals, habits and exams on a bigger screen.">
 <link rel="icon" type="image/png" href="../assets/trakey-logo.png">
 <meta name="color-scheme" content="dark light">
 <link rel="apple-touch-icon" href="../assets/trakey-logo.png">
@@ -19,17 +19,17 @@ try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t =
 
 <section id="login">
   <div class="lg-main">
-    <div class="lg-brand"><img src="../assets/trakey-logo.png" alt="Trakey"><b>Trakey</b></div>
-    <h1>Your Trakey, on a <em>bigger screen</em>.</h1>
-    <p>Notes, tasks, goals, habits, Learn and exams, live-synced with the Trakey app. Sign in with the same Google account you use on your phone.</p>
+    <div class="lg-brand"><img src="../assets/trakey-logo.png" alt="DayBox"><b>DayBox</b></div>
+    <h1>Your DayBox, on a <em>bigger screen</em>.</h1>
+    <p>Notes, tasks, goals, habits, Learn and exams, live-synced with the DayBox app. Sign in with the same Google account you use on your phone.</p>
     <div class="lg-tiles" id="lgtiles"></div>
     <button class="btn big" id="signin"></button>
     <div id="err"></div>
-    <a class="mxlink" href="../app.html">&larr; Back to the Trakey app page</a>
+    <a class="mxlink" href="../app.html">&larr; Back to the DayBox app page</a>
   </div>
   <div class="lg-art" aria-hidden="true">
     <div class="phone">
-      <div class="ph-head"><div class="avatar">T</div><div class="who"><small>Good morning</small><b>Trakey</b></div></div>
+      <div class="ph-head"><div class="avatar">D</div><div class="who"><small>Good morning</small><b>DayBox</b></div></div>
       <div class="stats"><div class="card stat"><b>3</b><span>tasks left</span></div><div class="card stat"><b>12 d</b><span>best streak</span></div></div>
       <div class="sec"><h3>Up next</h3><a>View all</a></div>
       <div class="group">
@@ -64,9 +64,9 @@ try { var t = localStorage.getItem("trakey_web_theme"); if (t === "light" || t =
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { ssoSignIn, clearHandoff, goLogin, goLogout } from "../js/sso.js";
+
 // core.js is loaded after sign-in (see load), so the Sign-in button works even if core.js is missing.
 import {wireReader,stopReading} from "./reader.js?v=31";
 import {assistantPage} from "./assistant.js";
@@ -133,7 +133,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
   $("err").textContent = "Setup needed: open index.html and paste your Firebase web config at the top of the script.";
   $("signin").disabled = true;
 }
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig, "DayBoxWeb");
 const auth = getAuth(app);
 const db = getFirestore(app);
 onAuthStateChanged(auth, (u) => import("./settings.js?v=31").then((m) => m.showPhoto(app, u && !u.isAnonymous ? u.uid : null, u)).catch(console.warn));
@@ -162,7 +162,7 @@ $("signin").onclick = async () => {
   try {
     await signInWithPopup(auth, provider);
   } catch (e) {
-    console.error("Trakey Google sign-in error:", e);
+    console.error("DayBox Google sign-in error:", e);
     if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
       try { await signInWithRedirect(auth, provider); return; } catch (e2) { e = e2; }
     }
@@ -181,25 +181,28 @@ $("signin").onclick = async () => {
   }
 };
 
-let ssoTried = false;
-onAuthStateChanged(auth, async (user) => {
-  if (!user && !ssoTried) {
-    // Signed in to Maniaxe with Google a moment ago? Reuse that sign-in.
-    ssoTried = true;
-    $("signin").disabled = true; $("signin").innerHTML = "<span>Signing you in…</span>";
-    const ok = await ssoSignIn(auth, GoogleAuthProvider, signInWithCredential);
-    $("signin").disabled = location.protocol === "file:"; $("signin").innerHTML = SIGNIN_HTML;
-    if (ok) return;   // onAuthStateChanged fires again with the user
+let activeUid = null;
+onAuthStateChanged(auth, (user) => {
+  if (activeUid && activeUid !== user?.uid) {
+    live.unsub.forEach(stop => stop());
+    $("app").classList.add("hide");
+    $("view").replaceChildren();
+    $("chatview").replaceChildren();
+    location.reload();
+    return;
   }
-  if (!user) { $("view").replaceChildren(); $("chatview").hidden=true; return goLogin("/trakey/" + location.hash); }
-  if(live.uid&&live.uid!==user.uid){location.reload();return}
-  if (!user) { live.unsub.forEach((f) => f()); live = { uid: null, unsub: [], docs: {}, seq: {}, lastAt: 0 }; webExams = []; ex.view = "setup"; ex.rec = null; M = null; ln = { sid: null, tid: null, mode: 0, idx: 0, flipped: false, order: null, result: null }; $("login").classList.remove("hide"); $("app").classList.add("hide"); return; }
+  if (!user || user.isAnonymous) {
+    $("app").classList.add("hide");
+    $("login").classList.remove("hide");
+    return;
+  }
+  activeUid = user.uid;
   $("login").classList.add("hide"); $("app").classList.remove("hide");
   load(user);
 });
 
 async function load(user) {
-  $("view").innerHTML = '<div class="empty">Loading your Trakey…</div>';
+  $("view").innerHTML = '<div class="empty">Loading your DayBox…</div>';
   try {
     if (!gunzip) ({ gunzip, decodePrefs, buildModel, unpackSync, packSync, normalizeFeature, toRaw } = await import("./core.js?v=31"));
     if (!X) { try { X = await import("./exam.js?v=31"); } catch (e) { console.error("exam.js", e); } }
@@ -314,7 +317,7 @@ function examRecords() {
   return out;
 }
 
-/** Your own question folders + the whole built-in Trakey library. */
+/** Your own question folders + the whole built-in DayBox library. */
 function examFolders() {
   if (!LB || !libAll.length) return M.folders;
   return M.folders.concat(libAll);
@@ -328,9 +331,9 @@ function ensureLibrary() {
 
 function libraryNote() {
   if (!LB) return "";
-  if (libState !== "done") return '<div class="m" style="margin:0 0 12px">Loading the Trakey question library…</div>';
+  if (libState !== "done") return '<div class="m" style="margin:0 0 12px">Loading the DayBox question library…</div>';
   if (!libAll.length) return "";
-  return `<div class="libnote">${ICON.quiz}<span>Built-in Trakey library · <b>${LB.totalCount(libAll).toLocaleString()}</b> questions ready to practise</span></div>`;
+  return `<div class="libnote">${ICON.quiz}<span>Built-in DayBox library · <b>${LB.totalCount(libAll).toLocaleString()}</b> questions ready to practise</span></div>`;
 }
 
 function examView() {
@@ -338,7 +341,7 @@ function examView() {
   ensureLibrary();
   const records = examRecords();
   if (ex.view === "result" && ex.rec) return `<div class="btnrow"><button class="mini" data-study="plan">Plan revision</button><button class="mini" data-study="save">Save missed to Notes</button></div>`+X.resultHTML(ex.rec, ex.filter, esc, fmtDT, webExams.some((r) => r.id === ex.rec.id));
-  return head("Exam", "Take an exam from your question folders or the built-in Trakey library, with the same rules as the app.") + X.statsHTML(records) + libraryNote() +
+  return head("Exam", "Take an exam from your question folders or the built-in DayBox library, with the same rules as the app.") + X.statsHTML(records) + libraryNote() +
     X.setupHTML(ex, examFolders(), esc) + X.historyHTML(records, esc, fmtDT);
 }
 
@@ -480,7 +483,7 @@ document.addEventListener("click",e=>{
   const x=M.alerts[Number(b.dataset.alert??b.dataset.drop)];
   if(!x)return;
   if(b.dataset.drop!==undefined){
-    if(confirm("Remove this alert from Trakey?"))mutateSync("alerts",list=>list.filter(y=>y.id!==x.id));
+    if(confirm("Remove this alert from DayBox?"))mutateSync("alerts",list=>list.filter(y=>y.id!==x.id));
   }else mutateSync("alerts",list=>list.map(y=>y.id===x.id?{...y,enabled:!x.enabled}:y));
 });
 
@@ -549,15 +552,15 @@ const BACK = { alerts:["organise","Organise"], mistakes:["challenges","Challenge
   exam: ["challenges", "Challenges"], questions: ["challenges", "Challenges"], games: ["challenges", "Challenges"] };
 const routeOf = () => { const t = location.hash.slice(1); if(t==="mychat")return "chat";return PARENT[t] ? t : "overview"; };
 
-// Same rule as the app: the Google account name first, then the name saved in the app profile, never the "Trakey User" placeholder if a real name exists.
+// Same rule as the app: the Google account name first, then the name saved in the app profile, never the "DayBox User" placeholder if a real name exists.
 const shownName = () => {
   const google = (auth.currentUser?.displayName || "").trim();
   if (google) return google;
   const saved = (M?.profile.name || "").trim();
-  return saved && saved.toLowerCase() !== "trakey user" ? saved : "Trakey User";
+  return saved && !["trakey user","daybox user"].includes(saved.toLowerCase()) ? saved : "DayBox User";
 };
-const firstName = () => { const n = shownName(); return n === "Trakey User" ? "there" : n.split(/\s+/)[0]; };
-const initial = () => (firstName()[0] || "T").toUpperCase();
+const firstName = () => { const n = shownName(); return n === "DayBox User" ? "there" : n.split(/\s+/)[0]; };
+const initial = () => (firstName()[0] || "D").toUpperCase();
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const navCount = (id) => !M ? "" : id === "organise" ? (M.tasks.filter((t) => !t.completed).length || "") : id === "challenges" ? (examRecords().length || "") : id === "learn" ? (M.learnNotes.length || "") : "";
 const navItems = (small) => TOP.map(([id, name, icon]) =>
@@ -573,7 +576,7 @@ function settingsPage(v,u){
     <section class="oBox"><h3>Home report</h3><div class="btnrow">${["daily","weekly","monthly","never"].map(m=>`<button class="chip ${(study().reportMode||"daily")===m?"on":""}" data-freq="${m}">${m==="never"?"Off":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div><p class="m">Daily shows the weekly report first. Choose a frequency to restore a dismissed report when available.</p></section>
     <form id="prefsPage">Loading profile…</form>
     <div class="oBox btnrow"><a href="features.html">Features</a><a href="privacy-policy.html">Privacy</a><a href="../app.html">Get the app</a></div></section>`;
-  $("acout").onclick=()=>goLogout();
+  $("acout").onclick=()=>signOut(auth).catch(()=>toast("Sign-out failed. Try again."));
   v.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{
     themeSet(b.dataset.color);
     v.querySelectorAll("[data-color]").forEach(x=>x.classList.toggle("on",x===b));
@@ -609,7 +612,7 @@ function render() {
   stopReading();
   tab = routeOf();
   const u = auth.currentUser;
-  $("side").innerHTML = `<div class="brand"><img src="../assets/trakey-logo.png" alt="">Trakey</div>${navItems(true)}<div class="spacer"></div>
+  $("side").innerHTML = `<div class="brand"><img src="../assets/trakey-logo.png" alt="">DayBox</div>${navItems(true)}<div class="spacer"></div>
     <button class="me" data-shell="account" style="text-align:left;color:inherit;cursor:pointer"><div class="avatar">${esc(initial())}</div><div class="meta"><b>${esc(shownName())}</b><span>${esc(u?.email || "")}</span></div></button>
     <div class="side-actions"><button class="mini" data-shell="refresh" title="Refresh">${ICON.refresh}Refresh</button><button class="mini" data-shell="theme" title="Switch theme">${themeBtnIcon()}Theme</button></div>`;
   $("bar").innerHTML = `<div class="card-bar">${navItems(false)}</div>`;
@@ -626,7 +629,7 @@ function render() {
       ? `<b>Live</b>${liveTime ? ` &middot; updated ${esc(liveTime)}` : ""} &middot; ${editable ? "edits here appear on your phone within seconds." : "this section is read-only on the web."}`
       : (backupMeta
         ? `Last backup <b>${esc(fmtDT(backupMeta.at))}</b> &middot; live sync starts when your phone syncs.`
-        : "No cloud backup found yet. Open Trakey on your phone while signed in.")) + "</span>";
+        : "No cloud backup found yet. Open DayBox on your phone while signed in.")) + "</span>";
 
   // Header: Home gets the app-style greeting bar, other pages a back button
   if(!warn&&["overview","organise","learn","challenges"].includes(tab))$("banner").textContent="";
@@ -773,7 +776,7 @@ function overview() {
   const weekCard = RP ? RP.homeReport(M.report,M.profile.joinedAt,study().reportMode,study().reportHidden) : "";
   const total=M.tasks.length,done=total-left;
   return `<div class="todayHero"><a href="#tasks"><small>${esc(new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}</small><h2>${left?left+" "+(left===1?"task":"tasks")+" left":total?"All tasks done":"Your day"}</h2><span>${done} of ${total} complete</span></a><div class="dayRing" style="--fill:${total?100*done/total:0}%"><b>${total?Math.round(100*done/total):0}%</b></div></div>
-    <a class="aiLaunch" href="#ai"><i>✦</i><div><b>Trakey AI</b><small>Ask about your day or add a task</small></div><strong>→</strong></a>
+    <a class="aiLaunch" href="#ai"><i>✦</i><div><b>Assistant</b><small>Ask about your day or add a task</small></div><strong>→</strong></a>
     <div class="shortcuts">${[["tasks","Tasks","tasks"],["plans","Plan","folder"],["calendar","Calendar","clock"],["alerts","Alerts","clock"]].map(([id,t,i])=>`<a href="#${id}">${ICON[i]}${t}</a>`).join("")}</div>
     <div class="btnrow quickAdd"><button class="mini" data-kind="tasks" data-act="new-task">+ Task</button><button class="mini" data-kind="notes" data-act="new-note">+ Note</button><button class="mini" data-new="goal">+ Goal</button><button class="mini" data-new="alert">+ Alert</button></div>
     <div class="stats">${stat(left, "tasks left", "tasks")}${stat(active, "active goals", "goals")}${stat(best + " d", "best habit streak", "habits")}${stat(M.notes.length, "notes saved", "notes")}</div>` +
@@ -1160,7 +1163,7 @@ function drawScan() {
       <div class="dzhint">Drag &amp; drop pages here, or paste a screenshot (Ctrl+V)</div>
       ${n ? `<div class="scthumbs">${sc.images.map((f, i) => `<div class="scthumb"><img src="${scUrl(f)}" alt="Page ${i + 1}"><button type="button" data-sc="rm-img" data-i="${i}" title="Remove">✕</button><i>${i + 1}</i></div>`).join("")}</div>` : ""}
       ${sc.file ? `<div class="scfile">${SC_ICON.file}<span>${esc(sc.file.name)}</span><button type="button" class="ricon sm" data-sc="rm-file" title="Remove">✕</button></div>` : ""}
-      ${ready ? `<div class="scnotice">${SC_ICON.info}<div><b>Up to ${S.SCAN_MAX_PAGES} pages at a time</b><br>Handwriting, blurry photos and formulas may be misread.<br>Pages are read by Google Gemini and are not stored by Trakey.</div></div>` : ""}
+      ${ready ? `<div class="scnotice">${SC_ICON.info}<div><b>Up to ${S.SCAN_MAX_PAGES} pages at a time</b><br>Handwriting, blurry photos and formulas may be misread.<br>Pages are read by Google Gemini and are not stored by DayBox.</div></div>` : ""}
       <div class="scseg"><button type="button" data-sc="detail" data-i="0" class="${sc.detailed === 0 ? "on" : ""}">Key facts</button><button type="button" data-sc="detail" data-i="1" class="${sc.detailed === 1 ? "on" : ""}">Detailed</button></div>
       <label class="sclabel" for="sckey">Gemini API key</label>
       <input type="password" id="sckey" autocomplete="off" placeholder="Paste your key" value="${esc(sc.key)}">
@@ -1459,7 +1462,7 @@ function importDialog(f) {
     <div id="qikeybox" class="hide">
       <label for="qikey">Gemini API key (used to read the images)</label>
       <input type="password" id="qikey" autocomplete="off" placeholder="Paste your key" value="${esc(qi.key)}">
-      <p class="m" style="margin:6px 0 0">Saved only in this browser. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--blue)">Get a free key</a>. Images are read by Google Gemini and are not stored by Trakey.</p>
+      <p class="m" style="margin:6px 0 0">Saved only in this browser. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--blue)">Get a free key</a>. Images are read by Google Gemini and are not stored by DayBox.</p>
     </div>
     <label>…or paste the questions here</label><textarea name="paste" placeholder="1. Capital of France?&#10;A. Berlin&#10;B. Paris&#10;C. Rome&#10;Answer: B"></textarea>
     <label>Save into</label><select name="target"><option value="">A new folder</option>${M.folders.map((x) => `<option value="${esc(x.id)}" ${f && x.id === f.id ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select>

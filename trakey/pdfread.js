@@ -1,4 +1,4 @@
-// Trakey Web: reads PDFs in the browser (pdf.js from a CDN, loaded only when a PDF is used).
+// DayBox Web: reads PDFs in the browser (pdf.js from a CDN, loaded only when a PDF is used).
 // Used by the question importer (qimport.js) and Scan with AI (scan.js).
 
 const VER = "3.11.174";

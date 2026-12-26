@@ -1,7 +1,7 @@
-// The only sign-in screen on maniaxe.in.
+// Shared login for Typing and Ledra.
 import "./firebase-auth.js";
 import { GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { saveHandoff, clearHandoff, connectApps, appsConnected, signOutEverywhere, ssoErrors } from "./sso.js";
+import { clearHandoff, connectApps, appsConnected, signOutEverywhere, ssoErrors } from "./sso.js?v=lb1";
 
 const auth = window.maniaxeAuth;
 const button = document.getElementById("go"), msg = document.getElementById("msg");
@@ -16,7 +16,7 @@ if (params.has("logout")) {
   await signOutEverywhere();
   await signOut(auth);
   history.replaceState(null, "", "/login.html");
-  msg.textContent = "You are signed out everywhere.";
+  msg.textContent = "You are signed out of Typing and Ledra.";
 } else if (isGmail(auth.currentUser?.email) && await appsConnected(auth.currentUser.email)) {
   location.replace(next);
 }
@@ -34,11 +34,10 @@ button.onclick = async () => {
       throw new Error("Please use a @gmail.com account.");
     }
     const credential = GoogleAuthProvider.credentialFromResult(result);
-    saveHandoff(credential);
-    msg.textContent = "Signing you in to all apps…";
+    msg.textContent = "Signing you in to Typing and Ledra…";
     if (!(await connectApps(credential))) {
-      const why = ssoErrors.map((e) => (e.project === "ledra-f8331" ? "Ledra" : "Trakey") + " (" + e.code + ")").join(", ");
-      throw new Error("Signed in to Typing, but " + (why || "Trakey or Ledra") + " refused the sign-in. Check the Firebase setting in LOGIN_SETUP.md.");
+      const why = ssoErrors.map((e) => (e.project === "ledra-f8331" ? "Ledra" : "Typing") + " (" + e.code + ")").join(", ");
+      throw new Error("Signed in to Typing, but " + (why || "Ledra") + " refused the sign-in. Check the Firebase setting in LOGIN_SETUP.md.");
     }
     location.replace(next);
   } catch (error) {

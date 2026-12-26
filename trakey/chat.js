@@ -1,5 +1,5 @@
 import {packArchive,openArchive,asText} from "./archive.js";
-// My Chat, shown inside Trakey Web. It stays loaded while you move around the site.
+// My Chat, shown inside DayBox Web. It stays loaded while you move around the site.
 import { GoogleAuthProvider, reauthenticateWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { writeBatch, getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { openKeyBlob, readIndex, readFile, sealLine } from "./chat-crypto.js";
@@ -599,7 +599,7 @@ const tools={
   export(){
     sheet("Export chat",'<p>'+scopeNote+'</p><p>This creates a readable, unencrypted text file. Anyone with the file can read it.</p>',"Download TXT",()=>{
       const rows=visibleTexts();if(!rows.length)throw Error("No visible text messages.");
-      downloadFile(new Blob([asText(rows)],{type:"text/plain;charset=utf-8"}),"Trakey-chat-"+dayKey(Date.now())+".txt");
+      downloadFile(new Blob([asText(rows)],{type:"text/plain;charset=utf-8"}),"DayBox-chat-"+dayKey(Date.now())+".txt");
     });
   },
   backup(){
@@ -607,7 +607,7 @@ const tools={
       const rows=visibleTexts();if(!rows.length)throw Error("No visible text messages.");
       if(fd.get("pw")!==fd.get("again"))throw Error("Passwords do not match.");
       const blob=await packArchive(rows,fd.get("pw"));
-      if(valid())downloadFile(blob,"Trakey-"+dayKey(Date.now())+".trk");
+      if(valid())downloadFile(blob,"DayBox-"+dayKey(Date.now())+".trk");
     });
     const b=el("button","mini","Open a backup");b.type="button";b.onclick=tools.open;d.querySelector(".btnrow").append(b);
   },

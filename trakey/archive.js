@@ -14,7 +14,7 @@ export async function packArchive(rows,password){
 }
 export async function openArchive(file,password){
   const buf=new Uint8Array(await file.arrayBuffer());
-  if(buf.length<52||magic.some((x,i)=>x!==buf[i]))throw Error("Choose a Trakey Web .trk file.");
+  if(buf.length<52||magic.some((x,i)=>x!==buf[i]))throw Error("Choose a DayBox Web .trk file.");
   try{
     const data=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(24,36)},await derive(password,buf.slice(8,24)),buf.slice(36));
     const rows=JSON.parse(new TextDecoder().decode(data));

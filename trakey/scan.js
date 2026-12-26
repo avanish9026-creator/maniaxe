@@ -1,6 +1,6 @@
-// Trakey Web: Scan with AI (Learn). A port of the app's scan (TrakeyLearnScan.kt):
+// DayBox Web: Scan with AI (Learn). A port of the app's scan (TrakeyLearnScan.kt):
 // photos / PDF / TXT -> Gemini reads the pages and writes front/back cards -> you review -> save into Learn.
-// Pages are sent straight from this browser to Google's Gemini API with YOUR key. Nothing is stored by Trakey.
+// Pages are sent straight from this browser to Google's Gemini API with YOUR key. Nothing is stored by DayBox.
 
 import { openPdf, pageLines, renderPageJpeg } from "./pdfread.js";
 
@@ -90,7 +90,7 @@ function promptFor(batch, detailed) {
     ? "SOURCE TEXT:\n" + batch.map((p) => `[${p.label}]\n${p.text}`).join("\n\n")
     : `The attached images are, in order: ${labels}.`;
   return `
-You are the study-card writer inside the Trakey app. The material below is a student's study material. Turn it into flashcards: each card has a FRONT (a clear question or prompt) and a BACK (the answer).
+You are the study-card writer inside the DayBox app. The material below is a student's study material. Turn it into flashcards: each card has a FRONT (a clear question or prompt) and a BACK (the answer).
 
 Return ONLY valid JSON, no markdown, in exactly this shape:
 {"subject":"<one of: maths, english, gk, science, reasoning, computer, notes>","cards":[{"topic":"<heading>","front":"...","back":"...","source":"<page label>","flag":""}]}
@@ -247,7 +247,7 @@ export async function runScan({ images, file, detailed, knownFronts, key, signal
 // ---------------------------------------------------------------- images -> question text (Questions > Import)
 
 const QUESTION_PROMPT = `
-You are reading photos or screenshots of a question paper or quiz for the Trakey app. Copy every multiple-choice or true/false question into plain text, exactly in this layout:
+You are reading photos or screenshots of a question paper or quiz for the DayBox app. Copy every multiple-choice or true/false question into plain text, exactly in this layout:
 
 1. Question text?
 A. option

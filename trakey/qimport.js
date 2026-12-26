@@ -1,5 +1,5 @@
-// Trakey Web: question importer (TXT / PDF / pasted text -> MCQ + True/False).
-// A port of the importer in the Trakey app (Challenges > Questions > Import), so the same files give the same questions.
+// DayBox Web: question importer (TXT / PDF / pasted text -> MCQ + True/False).
+// A port of the importer in the DayBox app (Challenges > Questions > Import), so the same files give the same questions.
 //  - answers are found from "Answer: B", "Ans. (b)", "Correct option is A", a bare answer line or an "Answer Key" list at the end
 //  - options in any style: A. / A) / (a) / 1) / Option A, and several options on one line
 //  - True/False as two lines, "A. True B. False" or "Answer: False"

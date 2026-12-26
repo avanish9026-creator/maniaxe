@@ -29,7 +29,7 @@ const firebaseConfig = {
     measurementId: "G-24D3NESCQ4"
 };
 
-import { saveHandoff, clearHandoff, signInEverywhere, signOutEverywhere } from "./sso.js";
+import { clearHandoff, signInEverywhere, signOutEverywhere } from "./sso.js?v=lb1";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -99,7 +99,6 @@ window.googleLogin = async function () {
     const message = document.getElementById("authMessage");
     try {
         const result = await signInWithPopup(auth, googleProvider);
-        saveHandoff(GoogleAuthProvider.credentialFromResult(result)); // lets Trakey Web and Ledra Web sign in automatically
         await signInEverywhere(GoogleAuthProvider.credentialFromResult(result));
         message.style.color = "var(--correct)";
         message.textContent = "Google login successful!";

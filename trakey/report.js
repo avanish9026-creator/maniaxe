@@ -1,4 +1,4 @@
-// Trakey Web: Weekly / monthly report. Port of TrakeyReport.kt (same rules and wording), built from the
+// DayBox Web: Weekly / monthly report. Port of TrakeyReport.kt (same rules and wording), built from the
 // activity log the phone backs up (trakey_report_log + trakey_habit_log). Pure logic + HTML, no Firebase.
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -86,11 +86,11 @@ export function reportHTML(r, name, esc) {
     const why = r.daysUntilFull > 0
       ? `Your first ${r.period}ly report unlocks in ${r.daysUntilFull} day${r.daysUntilFull === 1 ? "" : "s"}.`
       : `You were active on ${r.active} of ${r.len} days. A ${r.period}ly report needs ${r.needActive} active days and ${r.needActions} actions.`;
-    return seg + `<div class="card"><div class="t">Your ${r.period} with Trakey</div><div class="m" style="margin-top:6px">${why}<br>Open Trakey regularly, complete tasks, tick habits, finish goal steps and practise in Learn. The report fills in from your real activity.</div></div>`;
+    return seg + `<div class="card"><div class="t">Your ${r.period} with DayBox</div><div class="m" style="margin-top:6px">${why}<br>Open DayBox regularly, complete tasks, tick habits, finish goal steps and practise in Learn. The report fills in from your real activity.</div></div>`;
   }
   const p = r.prev, tile = (label, val, cur, key) => `<div class="card stat"><span>${label}</span><b>${val}</b>${change(cur, p ? sum(p, key) : null)}</div>`;
   const bi = bestIndex(r);
-  return seg + `<div class="card report"><div class="m" style="letter-spacing:.2em;font-weight:700">TRAKEY · ${r.monthly ? "MONTHLY" : "WEEKLY"} REPORT</div>
+  return seg + `<div class="card report"><div class="m" style="letter-spacing:.2em;font-weight:700">DAYBOX · ${r.monthly ? "MONTHLY" : "WEEKLY"} REPORT</div>
     <div class="m">${esc(name)} · ${range}</div>
     <h3 style="margin:12px 0 4px;font-size:22px">${headline(r)}</h3>
     <div class="m">${r.active} of ${r.len} days active · ${sum(r.days, "actions")} actions completed</div></div>
@@ -99,7 +99,7 @@ export function reportHTML(r, name, esc) {
     <div class="grid" style="margin-top:14px"><div class="card stat"><span>Best day</span><b>${r.days[bi].actions ? dayLabel(r, bi) : "–"}</b><small class="rpflat">${r.days[bi].actions} actions</small></div>
     <div class="card stat"><span>Longest streak</span><b>${longestStreak(r)} d</b><small class="rpflat">active days in a row</small></div>
     <div class="card stat"><span>Consistency</span><b>${consistency(r)}%</b>${prevConsistency(r) === null ? "" : `<small class="rpflat">last ${r.period}: ${prevConsistency(r)}%</small>`}</div></div>
-    <div class="m" style="margin-top:14px">Made with Trakey</div>`;
+    <div class="m" style="margin-top:14px">Made with DayBox</div>`;
 }
 
 export function periodKey(mode,today=new Date()){
@@ -114,7 +114,7 @@ export function homeReport(rep,joined,mode="daily",hidden="",today=new Date()){
   if(!r.ready)return "";
   const peak=Math.max(1,...r.days.map(x=>x.actions));
   const totals=["tasks","habits","study"].map(k=>[sum(r.days,k),k]).filter(([n])=>n).map(([n,k])=>n+" "+(n===1?k.replace(/s$/,""):k)).join(" · ");
-  return `<section class="homeReport"><a href="#report" data-period="${r.period}"><b>Your ${r.period} with Trakey</b><div class="m">${headline(r)}</div>
+  return `<section class="homeReport"><a href="#report" data-period="${r.period}"><b>Your ${r.period} with DayBox</b><div class="m">${headline(r)}</div>
     <div class="dayBars">${r.days.map((d,i)=>`<i title="${dayLabel(r,i)} · ${d.actions}" style="height:${Math.max(6,100*d.actions/peak)}%;opacity:${d.actions?1:.2}"></i>`).join("")}</div>
     <small>${r.active} active days${totals?" · "+totals:""}</small></a><button class="mini" data-rp="dismiss" aria-label="Dismiss this report">✕</button></section>`;
 }

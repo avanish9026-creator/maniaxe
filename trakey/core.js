@@ -1,4 +1,4 @@
-// Trakey Web: turns a cloud backup (schema 4 gzip-json, or schema 3 plain map) into plain data.
+// DayBox Web: turns a cloud backup (schema 4 gzip-json, or schema 3 plain map) into plain data.
 // No DOM or Firebase in here, so it can be tested on its own.
 
 export async function gunzip(bytes) {
@@ -75,7 +75,7 @@ export function habitState(h, now = new Date()) {
 export function buildModel(prefs, now = new Date()) {
   const prof = prefs.trakey_profile || {};
   const profile = {
-    name: prof.name || "Trakey User", email: prof.email || "", bio: prof.bio || "",
+    name: prof.name || "DayBox User", email: prof.email || "", bio: prof.bio || "",
     location: prof.location || "", joinedAt: prof.joinedAt || 0,
   };
 

@@ -1,4 +1,4 @@
-// The built-in Trakey avatars (1 to 20), drawn exactly like the app draws them, as small SVG pictures.
+// The built-in DayBox avatars (1 to 20), drawn exactly like the app draws them, as small SVG pictures.
 // Order and numbers must match trakeyAvatars in the app. New ones are only ever added at the end.
 // [background top-left, background bottom-right, skin, hair, shirt, style, glasses]
 const A = [

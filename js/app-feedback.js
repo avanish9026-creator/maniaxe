@@ -43,7 +43,7 @@ async function loadUserReview(user) {
   if (!note || !text || !db) return;
 
   if (!user) {
-    note.textContent = "Sign in to share your experience with Trakey.";
+    note.textContent = "Sign in to share your experience with DayBox.";
     selectedRating = 0;
     text.value = "";
     currentRatingDoc = null;
@@ -79,7 +79,7 @@ async function refreshRatingStats() {
     stars.setAttribute("aria-label", count ? `${avg.toFixed(1)} out of 5 stars` : "No ratings yet");
     document.getElementById("appRatingCount").textContent = count;
   } catch (e) {
-    console.warn("Could not load Trakey ratings", e);
+    console.warn("Could not load DayBox ratings", e);
   }
 }
 
@@ -101,7 +101,7 @@ async function refreshDownloadCount() {
     const apk = (release.assets || []).find(asset => String(asset.name).toLowerCase() === "trakey.apk");
     countEl.textContent = apk ? Number(apk.download_count || 0).toLocaleString() : "0";
   } catch (e) {
-    console.warn("Could not load GitHub Trakey download count", e);
+    console.warn("Could not load GitHub DayBox download count", e);
     countEl.textContent = "—";
   }
 }
@@ -126,7 +126,7 @@ function listenForFeedback() {
       return `<article class="feedback-item"><div class="feedback-item-top"><strong>${name}</strong>${ratingPart}</div><p>${text || "Rating submitted without written feedback."}</p></article>`;
     }).join("");
   }, err => {
-    console.warn("Could not listen for Trakey feedback", err);
+    console.warn("Could not listen for DayBox feedback", err);
     list.innerHTML = '<div class="feedback-empty">Feedback is temporarily unavailable.</div>';
   });
 }

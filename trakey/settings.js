@@ -59,7 +59,7 @@ function paint(data) {
   document.documentElement.classList.toggle("has-photo", !!data);
 }
 let stops = [];
-// What the circle shows, in this order: the Trakey avatar chosen in the app, a photo picked from the phone's gallery,
+// What the circle shows, in this order: the DayBox avatar chosen in the app, a photo picked from the phone's gallery,
 // the Google account photo, and otherwise just the first letter of the name (the page draws that itself).
 export async function showPhoto(app, uid, user) {
   stops.forEach((f) => f()); stops = [];

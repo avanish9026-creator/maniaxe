@@ -1,5 +1,5 @@
 import {speakerButton,readerPanel} from "./reader.js?v=31";
-// Trakey Web: Learn. Same structure as the Learn screen in the Trakey app:
+// DayBox Web: Learn. Same structure as the Learn screen in the DayBox app:
 //   Subject  ->  Topic  ->  Card (front / back)  ->  Practice
 // Pure logic + HTML builders. No Firebase and no DOM access in here (index.html wires the events),
 // so it can be tested on its own.
