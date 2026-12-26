@@ -16,4 +16,4 @@ The first visit after this update may require signing in separately. Each area t
 3. Open Releases on a phone. Check an existing entry, its PDF and Edit, then cancel. Check Update gate and return to Versions. No publishing is required.
 4. If the previous admin shell persists, close old tabs and reopen after the service worker updates.
 
-The original APK destination still points to the legacy GitHub release. Set the new download URL in js/config.js and app.html when an actual DayBox APK is published. The web site does not publish Android releases.
+The DayBox download uses the GitHub release v7.2.12. This web overlay excludes LB Admin. Deploy the separate admin package for the independent admin login.

@@ -12,10 +12,10 @@
 
 ## Change links in ONE place
 `js/config.js` → `MANIAXE_LINKS`. Current APK links:
-- DayBox: `.../releases/download/v2.1.1/DayBox.apk`
-- Ledra: `.../releases/download/v1.0.3/Ledra.apk`
+- DayBox: `.../releases/download/v7.2.12/DayBox-7-2-12.apk`
+- Ledra: `.../releases/download/v1.2.3/Ledra-1-2-3.apk`
 
-For a new version, change the link there (and the footer, both app pages and share menus update). The DayBox download counter reads the **latest GitHub release** and looks for an asset called `DayBox.apk` (not case sensitive).
+Update the shared link, the app.html fallback and the version label together. The counter uses the configured release tag and filename.
 
 ## Ledra Web
 `ledra/firebase-config.js` uses project `ledra-f8331`. Ledra Web syncs `ledra_backups/{uid}/records`, so the Firestore rules of `ledra-f8331` must let a signed-in user read/write their own `ledra_backups/{uid}/...` (same idea as the DayBox backup rule).

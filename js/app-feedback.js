@@ -91,15 +91,22 @@ async function refreshDownloadCount() {
   // not a Firestore/site-click counter. GitHub maintains the authoritative
   // download_count for the published APK asset.
   try {
+    const parts = new URL(MANIAXE_LINKS.trakeyApk).pathname.split("/");
+    const assetName = decodeURIComponent(parts.at(-1));
     const response = await fetch(
-      "https://api.github.com/repos/avanish9026-creator/maniaxe/releases/latest",
+      `https://api.github.com/repos/${parts[1]}/${parts[2]}/releases/tags/${parts.at(-2)}`,
       { headers: { Accept: "application/vnd.github+json" } }
     );
     if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
 
     const release = await response.json();
-    const apk = (release.assets || []).find(asset => String(asset.name).toLowerCase() === "trakey.apk");
-    countEl.textContent = apk ? Number(apk.download_count || 0).toLocaleString() : "0";
+    const apk = (release.assets || []).find(asset => asset.name === assetName);
+    if (!apk) throw new Error("Release asset missing");
+    countEl.textContent = Number(apk.download_count).toLocaleString();
+    if (apk.size > 0) {
+      document.getElementById("apkSize").textContent = (apk.size / 1000000).toFixed(1) + " MB";
+      document.getElementById("apkSizeRow").style.removeProperty("display");
+    }
   } catch (e) {
     console.warn("Could not load GitHub DayBox download count", e);
     countEl.textContent = "—";
