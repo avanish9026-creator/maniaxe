@@ -1,0 +1,458 @@
+{
+ "version": 1,
+ "updated": "2026-12-31",
+ "disabled": false,
+ "items": [
+  {
+   "id": "001",
+   "q": "Why does milk boil over but water does not?",
+   "choices": [
+    "A protein skin traps steam as foam",
+    "Milk boils at a lower temperature",
+    "Milk has extra air mixed inside",
+    "Milk is much lighter than water"
+   ],
+   "why": "A thin skin of protein forms on top and traps rising steam, so bubbles pile up into foam and rise over the edge. Water has nothing to trap its steam."
+  },
+  {
+   "id": "002",
+   "q": "Why do cut potatoes turn brown?",
+   "choices": [
+    "Air reacts with enzymes in the cut",
+    "Water leaks out and they rot",
+    "Starch burns when light hits it",
+    "Dirt from the knife gets inside"
+   ],
+   "why": "Cutting breaks cells and releases enzymes that react with oxygen. Keeping cut potatoes under water stops the air from reaching them."
+  },
+  {
+   "id": "003",
+   "q": "Why does metal feel colder than wood?",
+   "choices": [
+    "Metal pulls heat from your hand faster",
+    "Metal really is colder than wood",
+    "Wood makes extra warmth inside",
+    "Metal makes its own cold"
+   ],
+   "why": "Both are at room temperature, but metal conducts heat very well, so heat leaves your skin quickly. Your nerves notice the quick loss as cold."
+  },
+  {
+   "id": "004",
+   "q": "Why do glasses fog up when you enter a warm room?",
+   "choices": [
+    "Warm moist air condenses on the cold lens",
+    "The glass sweats from the inside",
+    "Dust sticks to the cold lens",
+    "Heat melts the surface of the glass"
+   ],
+   "why": "Cold surfaces cool the air next to them until its water vapour turns into tiny droplets. The same thing happens on a cold bottle on a hot day."
+  },
+  {
+   "id": "005",
+   "q": "Why does a moving bicycle stay upright?",
+   "choices": [
+    "Steering and spinning wheels keep balance",
+    "Magnets in the wheels hold it up",
+    "Gravity gets weaker at higher speed",
+    "The pedals alone keep it standing"
+   ],
+   "why": "When the bike leans, a rider steers slightly into the lean to bring the wheels back under them. Spinning wheels also resist tipping, which helps a little."
+  },
+  {
+   "id": "006",
+   "q": "Why does your voice sound different in a recording?",
+   "choices": [
+    "We hear ours partly through the skull",
+    "The recorder changes the pitch",
+    "Our ears dislike our own voice",
+    "Microphones add a small echo"
+   ],
+   "why": "When you speak, sound reaches you through the air and also through your bones, which adds deeper tones. A recording only has the air part, which is what others hear."
+  },
+  {
+   "id": "007",
+   "q": "Why do our ears pop on an aeroplane?",
+   "choices": [
+    "A small tube equalises air pressure",
+    "Sound waves get trapped inside",
+    "The eardrum stretches from the noise",
+    "Dust blocks the ear in the sky"
+   ],
+   "why": "Air pressure changes as the plane climbs and descends. A small tube between the ear and throat lets air in or out, and swallowing or yawning opens it."
+  },
+  {
+   "id": "008",
+   "q": "Why does food take longer to cook on a mountain?",
+   "choices": [
+    "Lower air pressure makes water boil cooler",
+    "Water is colder in the mountains",
+    "Gravity is stronger on mountains",
+    "Mountain water has less oxygen"
+   ],
+   "why": "At high altitude water boils below 100 °C, so the water is not as hot and food takes longer. A pressure cooker fixes this by raising the pressure."
+  },
+  {
+   "id": "009",
+   "q": "Why does a straw look bent in a glass of water?",
+   "choices": [
+    "Light bends between water and air",
+    "Water makes the straw soft",
+    "The glass itself is curved",
+    "The straw really does bend"
+   ],
+   "why": "Light changes speed when it moves between water and air, which makes it change direction. This is called refraction, and it is how lenses work."
+  },
+  {
+   "id": "010",
+   "q": "Why are shadows longer in the evening?",
+   "choices": [
+    "The low Sun's light hits at a shallow angle",
+    "The Sun grows bigger at sunset",
+    "Earth stretches objects at night",
+    "Light travels slower in the evening"
+   ],
+   "why": "When the Sun is low, rays strike objects from the side and stretch their shadows along the ground. At noon the Sun is high, so shadows are short."
+  },
+  {
+   "id": "011",
+   "q": "Why does caffeine keep us awake?",
+   "choices": [
+    "It blocks the brain's sleepiness signal",
+    "It adds oxygen to the blood",
+    "It heats up the brain",
+    "It makes the heart do the sleeping"
+   ],
+   "why": "During the day a chemical called adenosine builds up and makes you feel sleepy. Caffeine sits in its place on brain cells, so the message does not arrive."
+  },
+  {
+   "id": "012",
+   "q": "What causes 'brain freeze' from ice cream?",
+   "choices": [
+    "Cold makes blood vessels narrow, then widen fast",
+    "The brain really freezes for a second",
+    "Ice cream touches a nerve to the brain",
+    "The tongue sends cold to the ears"
+   ],
+   "why": "Something very cold on the roof of the mouth makes blood vessels narrow and then widen quickly. The nerves read that as pain in the head, which fades in seconds."
+  },
+  {
+   "id": "013",
+   "q": "Why do mosquito bites itch?",
+   "choices": [
+    "The body reacts to the mosquito's saliva",
+    "Tiny eggs hatch under the skin",
+    "The bite leaves a little poison",
+    "A hair grows in under the skin"
+   ],
+   "why": "A mosquito injects saliva to keep blood flowing. The immune system reacts to its proteins and releases histamine, which causes the itch and swelling."
+  },
+  {
+   "id": "014",
+   "q": "Why does a balloon stick to a wall after you rub it on hair?",
+   "choices": [
+    "Rubbing gives it a charge the wall attracts",
+    "Hair covers it with a thin layer of glue",
+    "The wall itself is always magnetic",
+    "Rubbing makes the balloon much heavier"
+   ],
+   "why": "Rubbing moves electrons from the hair to the balloon. A charged object can attract a neutral wall, like static cling in your clothes."
+  },
+  {
+   "id": "015",
+   "q": "How do solar panels make electricity?",
+   "choices": [
+    "Light knocks electrons loose in special materials",
+    "They heat water that spins a fan",
+    "They store light inside and release it",
+    "Rain washes electricity into them"
+   ],
+   "why": "Photons of sunlight hit a thin slice of silicon and push electrons into motion. That flow of electrons is an electric current."
+  },
+  {
+   "id": "016",
+   "q": "How do headphones make sound?",
+   "choices": [
+    "A thin cone vibrates and pushes the air",
+    "Tiny speakers burn the air",
+    "Magnets spin and whistle",
+    "The wire hums at a high pitch"
+   ],
+   "why": "The electric signal makes a coil move in a magnetic field, which shakes a cone. The vibrating cone moves the air, and your ears hear those air waves as sound."
+  },
+  {
+   "id": "017",
+   "q": "What is a light-year?",
+   "choices": [
+    "The distance light travels in one year",
+    "A year as measured by starlight",
+    "How long light takes to reach Earth",
+    "A unit of brightness"
+   ],
+   "why": "A light-year is about 9.5 trillion kilometres. It is a unit of distance, which astronomers use because space is so large."
+  },
+  {
+   "id": "018",
+   "q": "Why is a day on Venus longer than its year?",
+   "choices": [
+    "Venus spins very slowly on its axis",
+    "It orbits the Sun very fast",
+    "It has two Suns",
+    "It is closer to the Moon"
+   ],
+   "why": "Venus takes about 243 Earth days to turn once, but only about 225 days to go around the Sun. It also spins in the opposite direction to most planets."
+  },
+  {
+   "id": "019",
+   "q": "How many bones does an adult human have?",
+   "choices": [
+    "206",
+    "150",
+    "300",
+    "410"
+   ],
+   "why": "Babies are born with about 300 bones, and many fuse together as they grow. An adult ends up with 206."
+  },
+  {
+   "id": "020",
+   "q": "About how much of the human body is water?",
+   "choices": [
+    "About 60%",
+    "About 20%",
+    "About 90%",
+    "About 35%"
+   ],
+   "why": "Water makes up roughly 60% of an adult's body weight, a little less or more depending on age and body type. The brain and heart are around 70% water."
+  },
+  {
+   "id": "021",
+   "q": "What is the largest organ of the human body?",
+   "choices": [
+    "The skin",
+    "The liver",
+    "The lungs",
+    "The brain"
+   ],
+   "why": "The skin covers the whole body and makes up around 15% of body weight. It protects us, controls temperature and senses touch."
+  },
+  {
+   "id": "022",
+   "q": "How do antibiotics work?",
+   "choices": [
+    "They kill or stop bacteria, but not viruses",
+    "They kill every germ, including viruses",
+    "They directly boost the immune system",
+    "They clean toxins out of the blood"
+   ],
+   "why": "Bacteria and viruses are different, so antibiotics do not help with colds or flu. Use them only when a doctor prescribes them and finish the course."
+  },
+  {
+   "id": "023",
+   "q": "Why does washing hands with soap work so well?",
+   "choices": [
+    "Soap lifts germs and water rinses them off",
+    "Soap heats the germs until they die",
+    "Plain water shocks the germs to death",
+    "Soap makes the skin too sour for them"
+   ],
+   "why": "Soap molecules loosen the oils that hold germs on the skin. Scrubbing for about 20 seconds gives soap time to lift them, and the water carries them off."
+  },
+  {
+   "id": "024",
+   "q": "What is the difference between bacteria and viruses?",
+   "choices": [
+    "Bacteria are living cells, viruses need a host",
+    "Viruses are larger than bacteria",
+    "Bacteria only live in the water",
+    "Viruses are always harmless to people"
+   ],
+   "why": "Bacteria are tiny single cells that can live and divide on their own, and many are helpful. A virus is much smaller and must get inside a cell to make copies."
+  },
+  {
+   "id": "025",
+   "q": "Can you see the Great Wall of China from space with the naked eye?",
+   "choices": [
+    "No, it is far too narrow to see",
+    "Yes, it is the brightest line on Earth",
+    "Yes, but only at night",
+    "No, it was demolished long ago"
+   ],
+   "why": "The wall is thousands of kilometres long but only a few metres wide. Astronauts have said they cannot pick it out without help."
+  },
+  {
+   "id": "026",
+   "q": "What was the Industrial Revolution?",
+   "choices": [
+    "A shift from hand-making to machines",
+    "A war between two big countries",
+    "The discovery of electricity itself",
+    "The invention of money and banks"
+   ],
+   "why": "It began in Britain in the 1700s with steam engines and mechanised factories. It changed how people worked, where they lived and how goods were made."
+  },
+  {
+   "id": "027",
+   "q": "Why do we have time zones?",
+   "choices": [
+    "Earth spins, so the Sun peaks at different times",
+    "Governments enjoy having more clocks",
+    "The Moon decides what time it is",
+    "Clocks run differently in each country"
+   ],
+   "why": "When it is noon in one place, it is already afternoon farther east and morning farther west. Time zones keep the clock roughly in step with the Sun."
+  },
+  {
+   "id": "028",
+   "q": "Where did the game of chess begin?",
+   "choices": [
+    "India, from a game called chaturanga",
+    "Greece, as a war training game",
+    "Egypt, as a tomb puzzle",
+    "Rome, as a gladiator contest"
+   ],
+   "why": "Chaturanga was played in India about 1,500 years ago. It travelled to Persia and then across the world, changing into modern chess."
+  },
+  {
+   "id": "029",
+   "q": "Where do the numerals 0 to 9 that we use today come from?",
+   "choices": [
+    "India, spread west by Arab traders",
+    "Ancient Rome, through its soldiers",
+    "Ancient Greece, through its ships",
+    "The Vikings, through their sailors"
+   ],
+   "why": "Indian mathematicians developed this number system with zero. Arab scholars carried it west, so it is known as the Hindu-Arabic system."
+  },
+  {
+   "id": "030",
+   "q": "What is pi?",
+   "choices": [
+    "Circle's circumference divided by its width",
+    "The number of sides on a circle",
+    "The length of any circle's radius",
+    "A fraction that equals exactly 22 over 7"
+   ],
+   "why": "For every circle, the distance around is about 3.14 times the distance across. Pi never ends and never repeats, and 22/7 is only a close estimate."
+  },
+  {
+   "id": "031",
+   "q": "Why do we count in tens?",
+   "choices": [
+    "Humans have ten fingers for counting",
+    "Ten is the largest prime number",
+    "A king ordered it long ago",
+    "Computers can only count in tens"
+   ],
+   "why": "Many early people counted on their fingers, so ten became a natural base. Computers use base 2 instead, and the Babylonians used base 60."
+  },
+  {
+   "id": "032",
+   "q": "Which language has the most native speakers?",
+   "choices": [
+    "Mandarin Chinese",
+    "English",
+    "Spanish",
+    "Hindi"
+   ],
+   "why": "Mandarin has over 900 million native speakers. English has the most total speakers when learners are counted too."
+  },
+  {
+   "id": "033",
+   "q": "Why does the Eiffel Tower get taller in summer?",
+   "choices": [
+    "Heat makes the iron expand a little",
+    "Builders add a floor each summer",
+    "The ground below it rises",
+    "The tower stretches toward the Sun"
+   ],
+   "why": "Metals expand when they are heated. On a hot day the tower grows by around 15 centimetres, and shrinks again in the cold."
+  },
+  {
+   "id": "034",
+   "q": "Why do train tracks have small gaps?",
+   "choices": [
+    "Hot metal expands, so it needs room",
+    "To save steel when building",
+    "To make the wheels sing a tune",
+    "To drain rainwater off the track"
+   ],
+   "why": "Without gaps or special joints, hot weather could push the rails into a bend. Modern tracks are often welded and designed to handle the stretching."
+  },
+  {
+   "id": "035",
+   "q": "Why do airplanes leave white trails in the sky?",
+   "choices": [
+    "Engine vapour freezes into ice crystals",
+    "They burn a special white paint",
+    "They spray chemicals on purpose",
+    "Clouds follow them as they fly"
+   ],
+   "why": "High up it is extremely cold, so the water vapour from the engines freezes into tiny ice crystals. The trails are clouds called contrails."
+  },
+  {
+   "id": "036",
+   "q": "Why does a hot-air balloon rise?",
+   "choices": [
+    "Hot air is lighter than cooler air",
+    "Hot air is full of helium gas",
+    "The balloon pulls on the Sun",
+    "The flame pushes it straight up"
+   ],
+   "why": "Heating makes air expand, so a balloonful weighs less than the same volume of cool air. The cooler air around it pushes the balloon up, like a cork in water."
+  },
+  {
+   "id": "037",
+   "q": "What makes a sound louder?",
+   "choices": [
+    "A bigger vibration with more energy",
+    "A faster speed for the sound",
+    "A higher number of notes",
+    "A colder temperature in the air"
+   ],
+   "why": "Loudness depends on the size of the vibration, called the amplitude. Pitch depends on how fast the vibration happens."
+  },
+  {
+   "id": "038",
+   "q": "Why do we have two eyes?",
+   "choices": [
+    "Two views help judge depth and distance",
+    "One eye is kept as a spare",
+    "Two eyes are needed to see colour",
+    "The nose splits the picture in two"
+   ],
+   "why": "Each eye sees from a slightly different place. The brain compares the two pictures to work out how far away things are. Close one eye and judging distance becomes harder."
+  },
+  {
+   "id": "039",
+   "q": "Why do we feel hungry?",
+   "choices": [
+    "Hormones say the body needs energy",
+    "Food makes the stomach shrink",
+    "The brain gets bored of waiting",
+    "Blood stops reaching the legs"
+   ],
+   "why": "A hormone called ghrelin rises when the stomach is empty and tells the brain it is time to eat. Another hormone called leptin signals that we are full."
+  },
+  {
+   "id": "040",
+   "q": "What is a rainbow's order of colours?",
+   "choices": [
+    "Red on the outside to violet on the inside",
+    "Violet on the outside to red on the inside",
+    "Blue on the outside to green on the inside",
+    "Orange on the outside to purple on the inside"
+   ],
+   "why": "Red light bends least and appears at the top of the main rainbow. Violet bends most and appears at the bottom. VIBGYOR is the order from violet to red."
+  },
+  {
+   "id": "041",
+   "q": "Why does the water in a swimming pool look shallower than it is?",
+   "choices": [
+    "Light bends, so the bottom looks closer",
+    "Water makes things look smaller",
+    "The pool floor is painted lighter",
+    "Chlorine bends the whole picture"
+   ],
+   "why": "Light from the bottom bends as it leaves the water, so your eyes place the bottom higher than it is. That is why a pool can be deeper than it looks."
+  }
+ ]
+}
