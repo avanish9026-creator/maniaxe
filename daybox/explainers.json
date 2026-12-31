@@ -1,0 +1,1038 @@
+{
+  "version": 1,
+  "disabled": false,
+  "articles": [
+    {
+      "id": "in-guide-01",
+      "category": "Police & rights",
+      "title": "How do I file an FIR in India?",
+      "summary": "An FIR records information about a cognizable offence. You can report the facts without knowing the section of law.",
+      "steps": [
+        [
+          "Write a timeline",
+          "Note the place, date, time, what happened and who saw it. Separate what you witnessed from what you were told."
+        ],
+        [
+          "Report",
+          "Tell the officer in charge at a police station. An oral account must be written down and read back to you. Check it before signing."
+        ],
+        [
+          "Keep proof",
+          "Ask for the FIR number and the free copy of the recorded information due to the informant or victim."
+        ]
+      ],
+      "detail": "For a stolen phone, include the last known location and identifying details if available. Leave unknown facts open. BNSS section 173 governs this process. A lost-property acknowledgement alone does not establish FIR registration.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What would you check before signing a police statement?",
+      "sources": [
+        {
+          "label": "India Code directory · BNSS sections 173–174",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/your-rights-and-the-law/details/website-of-india-code",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-02",
+      "category": "Income tax",
+      "title": "How do I file an income tax return online?",
+      "summary": "An ITR reports your income and tax for a particular period. The correct form depends on your circumstances. This walkthrough uses the online ITR-1 route for eligible individuals.",
+      "steps": [
+        [
+          "Prepare",
+          "Collect salary records, Form 16 if issued, bank interest details, tax payment records and evidence for claims. Compare them with the portal’s tax information."
+        ],
+        [
+          "Choose",
+          "Sign in at incometax.gov.in. Under e-File, open Income Tax Returns and choose File Income Tax Return. Select the correct period, online mode, status and applicable form."
+        ],
+        [
+          "Submit",
+          "Review income, deductions, tax credits and bank details. Check the calculation, pay any amount due and confirm the payment appears. Validate, submit, verify and save the acknowledgement."
+        ]
+      ],
+      "detail": "Suppose your employer reported your salary but your savings account also earned interest. Check both sources before submitting. Use the instructions for your filing year and seek qualified help if the form or tax treatment is uncertain.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What records would you check beyond your salary slip?",
+      "sources": [
+        {
+          "label": "Income Tax Department · ITR-1 walkthrough",
+          "url": "https://www.incometax.gov.in/iec/foportal/newdownloads/itr/itr-UM",
+          "video": false
+        },
+        {
+          "label": "Income Tax Department · Verification",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/e-verify-UM",
+          "video": false
+        },
+        {
+          "label": "Income Tax Department · AIS FAQ",
+          "url": "https://www.incometax.gov.in/iec/foportal/ais-faq",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-03",
+      "category": "Police & rights",
+      "title": "What is a Zero FIR?",
+      "summary": "A police station can record information about a cognizable offence even when it occurred outside its area.",
+      "steps": [
+        [
+          "Locate help",
+          "Go to an accessible station. Give the actual location of the incident as precisely as possible."
+        ],
+        [
+          "Explain",
+          "If jurisdiction comes up, ask about registration as a Zero FIR under the location rule in BNSS section 173(1)."
+        ],
+        [
+          "Follow up",
+          "Get the copy and reference. Ask which station will receive the case and how to obtain the new reference."
+        ]
+      ],
+      "detail": "Imagine a theft while travelling that you discover after arriving in another district. Uncertainty over the exact boundary need not delay reporting. The case can be transferred for investigation.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which location matters for the investigation, and where can you first report?",
+      "sources": [
+        {
+          "label": "India Code directory · BNSS sections 173–174",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/your-rights-and-the-law/details/website-of-india-code",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-04",
+      "category": "Police & rights",
+      "title": "What if police refuse to record my report?",
+      "summary": "BNSS section 173(4) provides a route to escalate a refusal involving information about a cognizable offence.",
+      "steps": [
+        [
+          "Document",
+          "Keep your written account, station name, dates and any receipt. Describe the refusal accurately."
+        ],
+        [
+          "Send by post",
+          "Send the substance of the information in writing by post to the Superintendent of Police concerned. Keep a copy and proof of posting."
+        ],
+        [
+          "Seek review",
+          "If that route fails, the law allows an application to the Magistrate. Ask a lawyer or legal aid office about the required affidavit and documents."
+        ]
+      ],
+      "detail": "The Superintendent assesses whether the facts disclose a cognizable offence. Sending a letter does not guarantee a particular outcome. Keep separate copies of the original incident report and the later escalation.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why keep evidence of delivery?",
+      "sources": [
+        {
+          "label": "India Code directory · BNSS sections 173–174",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/your-rights-and-the-law/details/website-of-india-code",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-05",
+      "category": "Police & rights",
+      "title": "Does emailing the police automatically create an FIR?",
+      "summary": "Electronic reporting and formal recording are separate steps under BNSS section 173(1).",
+      "steps": [
+        [
+          "Use an official route",
+          "Check your state police website for its reporting channel and supported incidents."
+        ],
+        [
+          "Sign promptly",
+          "Information given electronically must be signed by the person reporting it within three days for recording under this provision. Ask how to complete that step."
+        ],
+        [
+          "Confirm",
+          "Keep the submission receipt and check whether an FIR number and copy have been issued."
+        ]
+      ],
+      "detail": "A message saying your complaint was received may only confirm arrival. Check what the reference actually identifies. If the online route is unclear, contact the station promptly.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What must follow an electronic submission?",
+      "sources": [
+        {
+          "label": "India Code directory · BNSS sections 173–174",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/your-rights-and-the-law/details/website-of-india-code",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-06",
+      "category": "Police & rights",
+      "title": "Why might police issue an NC entry instead of an FIR?",
+      "summary": "The law distinguishes cognizable and non-cognizable offences. The procedure depends on the reported facts.",
+      "steps": [
+        [
+          "Ask",
+          "Find out how the station classified the incident and what reference was recorded."
+        ],
+        [
+          "Understand",
+          "Under BNSS section 174, police generally record a non-cognizable report and refer the informant to a Magistrate."
+        ],
+        [
+          "Follow up",
+          "Ask about the appropriate Magistrate and keep the entry details. Seek legal advice if important facts were missed."
+        ]
+      ],
+      "detail": "A police investigation of a purely non-cognizable case ordinarily requires a Magistrate’s order. When a case includes at least one cognizable offence, the combined case is treated as cognizable.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why is a complaint reference alone insufficient to identify the procedure?",
+      "sources": [
+        {
+          "label": "India Code directory · BNSS sections 173–174",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/your-rights-and-the-law/details/website-of-india-code",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-07",
+      "category": "Cyber fraud",
+      "title": "Money just left my account in a scam. What now?",
+      "summary": "Act immediately. Contact your bank through its official fraud channel and call 1930 for financial cyber fraud in India.",
+      "steps": [
+        [
+          "Report",
+          "Give the transaction reference, time, amount and payment channel. Ask the bank to secure affected services and record your report."
+        ],
+        [
+          "Complete",
+          "Follow the acknowledgement instructions. After reporting through 1930, complete the complaint at cybercrime.gov.in within 24 hours."
+        ],
+        [
+          "Preserve",
+          "Keep payment receipts, messages, phone numbers and complaint IDs. Follow up with the bank and investigating authority."
+        ]
+      ],
+      "detail": "A fast report may help authorities trace or hold funds. Recovery is never guaranteed. Do not delay the first report while assembling a perfect evidence file.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which two channels would you contact immediately?",
+      "sources": [
+        {
+          "label": "National Portal · Helplines",
+          "url": "https://www.india.gov.in/directory/helpline",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-08",
+      "category": "Cyber fraud",
+      "title": "What evidence helps a cyber fraud complaint?",
+      "summary": "A useful report connects the suspicious contact with the actual payment.",
+      "steps": [
+        [
+          "Identify",
+          "Record the sender’s handle, number, website address and the time of contact."
+        ],
+        [
+          "Match",
+          "Find the bank or wallet transaction ID, amount and date. Keep the original messages and receipts."
+        ],
+        [
+          "Organise",
+          "Write a short timeline linking each payment to the message that prompted it. Submit evidence through the official reporting channel."
+        ]
+      ],
+      "detail": "A screenshot of a chat may show the deception while a transaction receipt identifies the transfer. Keep both. Report financial fraud immediately through 1930 and your bank. Never send a PIN or OTP as evidence.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which record lets the bank locate a specific payment?",
+      "sources": [
+        {
+          "label": "National Portal · Helplines",
+          "url": "https://www.india.gov.in/directory/helpline",
+          "video": false
+        },
+        {
+          "label": "National Portal · Digital Police",
+          "url": "https://www.india.gov.in/category/justice-law-grievances/subcategory/institutions-organizations/details/digital-police-portal",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-09",
+      "category": "Passports",
+      "title": "How do I apply for my first passport?",
+      "summary": "Passport Seva separates the online application from the in-person document check.",
+      "steps": [
+        [
+          "Register",
+          "Open the official Passport Seva portal through the government link. Register, confirm your email and sign in."
+        ],
+        [
+          "Apply",
+          "Choose Fresh Passport under the fresh or reissue service. Enter details matching your evidence, review and submit."
+        ],
+        [
+          "Book",
+          "Use Pay and Schedule Appointment, keep the appointment details and attend the selected centre with the required originals and copies."
+        ]
+      ],
+      "detail": "An online submission alone does not complete the application. Before paying, check the document adviser and current fee for your category. A person who previously held a passport should check the reissue route.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What remains after you submit the online form?",
+      "sources": [
+        {
+          "label": "National Portal · Passport Seva",
+          "url": "https://www.india.gov.in/category/health-wellness/subcategory/childrens-health-immunisation/details/passport-seva-portal-of-ministry-of-external-affairs",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-10",
+      "category": "Passports",
+      "title": "Which documents should I take to Passport Seva?",
+      "summary": "The required evidence varies with the applicant and service. Use the official Document Advisor for your case.",
+      "steps": [
+        [
+          "Choose",
+          "Select the service, age group and applicable circumstances in the official adviser."
+        ],
+        [
+          "Compare",
+          "Check the spelling of names, date of birth and address across your form and accepted proofs."
+        ],
+        [
+          "Pack",
+          "Bring the listed originals and required self-attested copies along with appointment details. Follow any additional instructions on the receipt."
+        ]
+      ],
+      "detail": "A friend’s checklist may be for a different category. If you recently moved, check what the adviser accepts for your present address before booking travel.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why might two first-time applicants need different evidence?",
+      "sources": [
+        {
+          "label": "National Portal · Passport Seva",
+          "url": "https://www.india.gov.in/category/health-wellness/subcategory/childrens-health-immunisation/details/passport-seva-portal-of-ministry-of-external-affairs",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-11",
+      "category": "Passports",
+      "title": "How do I track a passport application?",
+      "summary": "The application file number helps you check progress after your appointment.",
+      "steps": [
+        [
+          "Find",
+          "Look for the file number on the acknowledgement issued at the centre."
+        ],
+        [
+          "Track",
+          "Open Track Application Status in Passport Seva. Choose the application type and enter the file number and applicant’s date of birth."
+        ],
+        [
+          "Read",
+          "Check the stage and any action requested. Use the official help channel if the message is unclear."
+        ]
+      ],
+      "detail": "The reference used while booking may differ from the file number requested by the tracker. An appointment confirmation does not mean a passport was issued.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which document contains the tracking file number?",
+      "sources": [
+        {
+          "label": "National Portal · Passport Seva",
+          "url": "https://www.india.gov.in/category/health-wellness/subcategory/childrens-health-immunisation/details/passport-seva-portal-of-ministry-of-external-affairs",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-12",
+      "category": "Voting",
+      "title": "How do I register as a first-time voter?",
+      "summary": "Eligible Indian citizens applying for ordinary resident registration use Form 6 on the Election Commission’s voter portal.",
+      "steps": [
+        [
+          "Search",
+          "Check the electoral roll first to avoid making a second entry."
+        ],
+        [
+          "Apply",
+          "At voters.eci.gov.in choose new voter registration. Review eligibility and enter ordinary residence, personal details and the requested supporting documents."
+        ],
+        [
+          "Track",
+          "Save the reference, respond to verification requests and check the electoral roll after approval."
+        ]
+      ],
+      "detail": "Turning 18 does not itself add a name to the roll. Check the qualifying date and declaration in the current form. If already registered and moving, use the shifting service instead.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What should you check before starting Form 6?",
+      "sources": [
+        {
+          "label": "National Portal · Election Commission",
+          "url": "https://www.india.gov.in/category/governance-planning/subcategory/governance/details/website-of-election-commission-of-india",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-13",
+      "category": "Voting",
+      "title": "I moved. How do I shift my voter registration?",
+      "summary": "An existing elector can request shifting of residence through Form 8.",
+      "steps": [
+        [
+          "Find the record",
+          "Locate your current entry and keep the EPIC number ready."
+        ],
+        [
+          "Choose shifting",
+          "On voters.eci.gov.in select Form 8 and the shifting option. Provide the new ordinary residence and accepted address proof."
+        ],
+        [
+          "Confirm",
+          "Save the application reference. After processing, check the new roll and polling station."
+        ]
+      ],
+      "detail": "Moving across constituency boundaries does not mean you should register twice. Check the new polling location even if your voter card number remains familiar.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why use your existing entry when moving?",
+      "sources": [
+        {
+          "label": "National Portal · Election Commission",
+          "url": "https://www.india.gov.in/category/governance-planning/subcategory/governance/details/website-of-election-commission-of-india",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-14",
+      "category": "Voting",
+      "title": "How do I correct a mistake on my voter record?",
+      "summary": "A wrong spelling or date in an existing entry can be addressed through the correction option in Form 8.",
+      "steps": [
+        [
+          "Compare",
+          "Look up the electoral roll entry and identify the exact field that differs from your proof."
+        ],
+        [
+          "Correct",
+          "Choose correction of entries at voters.eci.gov.in. Fill the corrected value and attach the requested evidence."
+        ],
+        [
+          "Recheck",
+          "Track the application and inspect the updated entry once approved."
+        ]
+      ],
+      "detail": "Shifting residence and correcting a spelling are separate options within the same form. Choose the one that describes the actual change.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which option fits a misspelled surname?",
+      "sources": [
+        {
+          "label": "National Portal · Election Commission",
+          "url": "https://www.india.gov.in/category/governance-planning/subcategory/governance/details/website-of-election-commission-of-india",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-15",
+      "category": "Voting",
+      "title": "How do I find my polling station?",
+      "summary": "Your electoral roll entry is the starting point for locating the assigned polling station.",
+      "steps": [
+        [
+          "Search",
+          "Open Search in Electoral Roll on voters.eci.gov.in. Use your EPIC number or the available personal details search."
+        ],
+        [
+          "Match",
+          "Confirm the name, constituency and locality before relying on a result."
+        ],
+        [
+          "Record",
+          "Note the polling station address and part and serial numbers. Recheck before election day."
+        ]
+      ],
+      "detail": "Two people with the same name can appear in the same district. If you cannot find yourself, try another search method and contact the election office well before polling.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why check the locality as well as the name?",
+      "sources": [
+        {
+          "label": "National Portal · Election Commission",
+          "url": "https://www.india.gov.in/category/governance-planning/subcategory/governance/details/website-of-election-commission-of-india",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-16",
+      "category": "PAN",
+      "title": "Can I get an instant e-PAN for free?",
+      "summary": "The Income Tax portal offers a free electronic PAN to eligible individuals who have never been allotted a PAN.",
+      "steps": [
+        [
+          "Check",
+          "You need a valid Aadhaar with a linked mobile number. You must be an adult and must not be a representative assessee under the service rules."
+        ],
+        [
+          "Request",
+          "Open Instant e-PAN and select Get New e-PAN. Enter Aadhaar details, review consent and authenticate on the portal."
+        ],
+        [
+          "Review",
+          "Check the displayed details before submitting. Save the acknowledgement to follow the request."
+        ]
+      ],
+      "detail": "If you already have a PAN but lost the card, do not apply for a second number. Use the appropriate download or reprint service. The instant service issues a digital document.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What changes if you already have a PAN?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Instant e-PAN",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-generate-instant-e-pan",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-17",
+      "category": "PAN",
+      "title": "Where is my instant e-PAN after applying?",
+      "summary": "The instant service has a separate status and download option for its applications.",
+      "steps": [
+        [
+          "Open",
+          "Choose Instant e-PAN on the e-Filing homepage, then Check Status or Download PAN."
+        ],
+        [
+          "Authenticate",
+          "Enter the Aadhaar number used in the application and complete the mobile OTP check on the portal."
+        ],
+        [
+          "Download",
+          "If allotted, use the available view or download option. Keep the PDF in a private location."
+        ]
+      ],
+      "detail": "A pending status means you should check the existing request again. This workflow is for the instant service. A PAN issued through another provider may need that provider’s download route.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why keep your original acknowledgement?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Instant e-PAN",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-generate-instant-e-pan",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-18",
+      "category": "Income tax",
+      "title": "What does the tax department already know about my income?",
+      "summary": "The Annual Information Statement, or AIS, brings together information reported about you by different sources.",
+      "steps": [
+        [
+          "Open",
+          "Sign in to e-Filing and choose AIS. Continue to the AIS portal and select the relevant financial year."
+        ],
+        [
+          "Inspect",
+          "Expand the information categories. Check the reporting source and amount for entries such as bank interest."
+        ],
+        [
+          "Reconcile",
+          "Compare each entry with statements and certificates. Check for omitted income as well as duplicates."
+        ]
+      ],
+      "detail": "Suppose two banks paid interest but only one appears. The missing bank still needs a review against your own records. AIS helps you cross-check a return but may be incomplete.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What would you do if an account was missing from AIS?",
+      "sources": [
+        {
+          "label": "Income Tax Department · AIS FAQ",
+          "url": "https://www.incometax.gov.in/iec/foportal/ais-faq",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-19",
+      "category": "Income tax",
+      "title": "How do I flag a wrong transaction in AIS?",
+      "summary": "You can give feedback against a reported item in your Annual Information Statement.",
+      "steps": [
+        [
+          "Identify",
+          "Open the year and category in AIS. Confirm the reporting institution, transaction and amount."
+        ],
+        [
+          "Respond",
+          "Open feedback for that entry. Choose the accurate reason offered and provide any requested correction details."
+        ],
+        [
+          "Retain",
+          "Submit the feedback and save the acknowledgement or activity record. Follow up with the source if needed."
+        ]
+      ],
+      "detail": "Two identical amounts can be two real payments. Compare dates and account references before marking a duplicate. AIS feedback does not itself revise an already filed return.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What evidence distinguishes a duplicate from two equal payments?",
+      "sources": [
+        {
+          "label": "Income Tax Department · AIS FAQ",
+          "url": "https://www.incometax.gov.in/iec/foportal/ais-faq",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-20",
+      "category": "Income tax",
+      "title": "Why check a pre-filled ITR before submitting?",
+      "summary": "Pre-filled fields save typing. You still need to check whether the information describes your actual finances.",
+      "steps": [
+        [
+          "Income",
+          "Compare salary and interest entries with employer and bank records for the same period."
+        ],
+        [
+          "Claims",
+          "Review eligible deductions and the applicable tax regime. Keep evidence for every claim you make."
+        ],
+        [
+          "Credits",
+          "Match tax deducted and payments against your records. Review any balance payable or refund before validation."
+        ]
+      ],
+      "detail": "Imagine your second employer’s income is missing. An apparently complete calculation may change once you include it. Check your eligibility for the selected return form again if new income changes your situation.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which missing entry could change the calculation?",
+      "sources": [
+        {
+          "label": "Income Tax Department · ITR-1 walkthrough",
+          "url": "https://www.incometax.gov.in/iec/foportal/newdownloads/itr/itr-UM",
+          "video": false
+        },
+        {
+          "label": "Income Tax Department · Verification",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/e-verify-UM",
+          "video": false
+        },
+        {
+          "label": "Income Tax Department · AIS FAQ",
+          "url": "https://www.incometax.gov.in/iec/foportal/ais-faq",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-21",
+      "category": "Income tax",
+      "title": "How do I e-verify my ITR?",
+      "summary": "Verification confirms the return you submitted. A saved draft or upload receipt alone does not finish the process.",
+      "steps": [
+        [
+          "Locate",
+          "Open e-Verify Return on the tax portal or select the pending return after signing in."
+        ],
+        [
+          "Choose",
+          "Select a supported method you qualify for, such as Aadhaar OTP, net banking or an eligible account’s electronic verification code."
+        ],
+        [
+          "Confirm",
+          "Complete the authentication, save the transaction confirmation and check the return status."
+        ]
+      ],
+      "detail": "If you selected Verify Later, complete it within the applicable time limit. If the deadline has passed, check the portal’s delayed-verification instructions. Avoid sharing one-time codes with anyone.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "How would you confirm that verification actually succeeded?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Verification",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/e-verify-UM",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-22",
+      "category": "Income tax",
+      "title": "How can I tell whether my ITR was processed?",
+      "summary": "A return can be submitted, verified and processed at different times. Check its current stage before deciding what to do.",
+      "steps": [
+        [
+          "Open",
+          "Sign in and go to e-File, Income Tax Returns, then View Filed Returns."
+        ],
+        [
+          "Select",
+          "Match the filing period and acknowledgement number. Open details for the correct submission."
+        ],
+        [
+          "Interpret",
+          "Look for pending verification, processing or a completed result. Read any available intimation and follow the stated instructions."
+        ]
+      ],
+      "detail": "A verified return can still be awaiting processing. A processed return may show a demand, a refund or neither. Check the actual outcome before assuming money is coming.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What does a verified status leave unanswered?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Filed returns",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-know-the-itr-status",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-23",
+      "category": "Income tax",
+      "title": "How do I download proof of filing an ITR?",
+      "summary": "The acknowledgement and the complete return serve different purposes. Find out which one the recipient requires.",
+      "steps": [
+        [
+          "Find",
+          "In View Filed Returns, locate the correct period and submission."
+        ],
+        [
+          "Download",
+          "Choose the acknowledgement or ITR-V for a filing record, or the complete ITR PDF when the full details are required."
+        ],
+        [
+          "Check",
+          "Confirm the period, acknowledgement number and current verification status. Store the document privately."
+        ]
+      ],
+      "detail": "A lender asking for a complete return may need information absent from an acknowledgement. If a recipient needs only proof of filing, avoid sending unrelated financial details.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Which document contains the complete information you declared?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Filed returns",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-know-the-itr-status",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-24",
+      "category": "Income tax",
+      "title": "How do I choose a bank account for a tax refund?",
+      "summary": "Adding an account, validating it and nominating it for a refund are separate actions.",
+      "steps": [
+        [
+          "Add",
+          "In the tax portal profile open My Bank Account. Check the listed accounts or enter the required bank details."
+        ],
+        [
+          "Validate",
+          "Submit the validation request. If it fails, read the reason and correct the relevant details before retrying."
+        ],
+        [
+          "Nominate",
+          "Once eligible and validated, enable nomination for refund for the intended account. Confirm the selection."
+        ]
+      ],
+      "detail": "An old account may still appear in your profile even after you stop using it. Check the account is active and the last digits match the intended destination.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "Why might a listed account still be unsuitable for receiving a refund?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Bank accounts",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/my-bank-account/bank-account-UM",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "in-guide-25",
+      "category": "Income tax",
+      "title": "My income tax refund failed. How do I request it again?",
+      "summary": "Refund reissue is intended for an issued refund that failed to reach you. A return still under processing is a different situation.",
+      "steps": [
+        [
+          "Diagnose",
+          "Read the failure reason and ensure an eligible active bank account has been validated."
+        ],
+        [
+          "Request",
+          "Sign in, open Services and select Refund Reissue. Create a request and select the eligible failed refund record."
+        ],
+        [
+          "Verify",
+          "Choose the correct validated account, complete verification and keep the transaction reference for tracking."
+        ]
+      ],
+      "detail": "If the old account has closed, resolve the destination account first. Repeating the same request with unchanged invalid details can leave the original problem unresolved.\n\nIndia · Reviewed 31 Dec 2026",
+      "recall": "What should you check before requesting another payment?",
+      "sources": [
+        {
+          "label": "Income Tax Department · Refund reissue",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/refund-reissue-UM",
+          "video": false
+        },
+        {
+          "label": "Income Tax Department · Bank accounts",
+          "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/my-bank-account/bank-account-UM",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "category": "Technology",
+      "title": "How can a video call feel live?",
+      "summary": "Your phone sends tiny pieces of sound and picture while the conversation is still happening. The other phone starts playing them almost immediately.",
+      "steps": [
+        [
+          "Capture",
+          "The camera takes a rapid series of pictures. The microphone samples your voice at the same time."
+        ],
+        [
+          "Compress",
+          "The encoder can describe changes between frames instead of sending a whole new picture every time. A still background is relatively cheap to send."
+        ],
+        [
+          "Play",
+          "The receiving phone briefly holds incoming packets to smooth out uneven arrivals. It decodes them and plays the sound and pictures together."
+        ]
+      ],
+      "detail": "A small delay is a trade-off. Wait longer and more late packets can arrive, but people start talking over each other. Many calls reduce picture detail to keep the conversation moving. In WebRTC, two devices may exchange media directly or use a relay when a direct route fails.",
+      "recall": "Why might a call become blurry while the conversation continues?",
+      "sources": [
+        {
+          "label": "WebRTC · How a connection starts",
+          "url": "https://webrtc.org/getting-started/overview",
+          "video": false
+        },
+        {
+          "label": "MDN · When a relay is needed",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/TURN",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "category": "Space",
+      "title": "Who takes a bite out of the Moon?",
+      "summary": "Sunlight normally lights half the Moon. As it travels around Earth, we see different fractions of that bright half.",
+      "steps": [
+        [
+          "New Moon",
+          "The Moon is roughly between Earth and the Sun. Its bright side mostly faces away from us."
+        ],
+        [
+          "First quarter",
+          "A quarter of the way around its orbit, half the disk we see is bright. The word quarter describes the orbit."
+        ],
+        [
+          "Full Moon",
+          "The Moon is on the opposite side of Earth from the Sun. We can see nearly all of the sunlit half."
+        ]
+      ],
+      "detail": "Try this with a lamp and a ball. Hold the ball at arm’s length just above eye level and turn slowly. Watch the bright patch change shape. Earth’s shadow darkens the Moon during a lunar eclipse, a separate event that needs closer alignment.",
+      "recall": "Why does a first-quarter Moon look half lit?",
+      "sources": [
+        {
+          "label": "NASA · The eight phases",
+          "url": "https://spaceplace.nasa.gov/moon-phases/en/",
+          "video": false
+        },
+        {
+          "label": "Watch · NASA explains Moon phases",
+          "url": "https://science.nasa.gov/eclips/videos/moon-phases/",
+          "video": true
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "category": "Electricity",
+      "title": "Why send electricity at such high voltage?",
+      "summary": "For the same delivered power, higher voltage lets a line carry less current. That sharply reduces heat wasted in its wires.",
+      "steps": [
+        [
+          "Step up",
+          "At the power station a transformer raises the AC voltage before the electricity travels a long distance."
+        ],
+        [
+          "Transmit",
+          "Wire heating follows I²R. Halve the current through the same resistance and the heat loss falls to one quarter."
+        ],
+        [
+          "Step down",
+          "Substations and local transformers lower the voltage in stages before electricity reaches homes."
+        ]
+      ],
+      "detail": "Take a simplified line with 2 Ω resistance. At 10 A, heating is 10 × 10 × 2 = 200 W. At 5 A it is 50 W. Higher voltages also need more insulation and clearance, so every line has a practical design trade-off.",
+      "recall": "If current drops to a third, what fraction of the original heating remains?",
+      "sources": [
+        {
+          "label": "US EIA · From power station to home",
+          "url": "https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "gps",
+      "category": "Navigation",
+      "title": "Can GPS work without mobile data?",
+      "summary": "Yes. A receiver can estimate its position from satellite signals alone. Getting a map of the streets around it is a separate job.",
+      "steps": [
+        [
+          "Broadcast",
+          "Satellites continually transmit timing information and data about their orbits. They do not need to know your location."
+        ],
+        [
+          "Measure",
+          "Your phone uses signal travel times to estimate distances. A tiny clock error can translate into a large distance error."
+        ],
+        [
+          "Locate",
+          "Signals from four or more satellites usually let it solve for three position coordinates and its clock error together."
+        ]
+      ],
+      "detail": "Think of a blue dot and the map behind it as two layers. Without a connection the receiver may take longer to get a fix, and a map app may lack street data. An offline map supplies that missing layer. Tall buildings can still block or reflect signals.",
+      "recall": "Why might a phone show its position but no street names?",
+      "sources": [
+        {
+          "label": "NASA · How GPS works",
+          "url": "https://spaceplace.nasa.gov/gps/en/",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "dns",
+      "category": "Internet",
+      "title": "What happens after you type a website name?",
+      "summary": "Before a browser can connect, it needs an address. DNS helps it look up where a name such as maniaxe.in points.",
+      "steps": [
+        [
+          "Check",
+          "The browser or operating system first looks for a recent answer it can reuse."
+        ],
+        [
+          "Ask",
+          "If needed, a resolver finds the answer. It can follow referrals from the root to the domain ending and then to the name’s authoritative servers."
+        ],
+        [
+          "Connect",
+          "The browser can use the returned address to establish a connection and request the page."
+        ]
+      ],
+      "detail": "A name can have several addresses, and different visitors can receive different answers. Records also have a time to live. After a website moves, one visitor may still use a cached address while another already reaches the new server.",
+      "recall": "Why can the same website move for two visitors at different times?",
+      "sources": [
+        {
+          "label": "MDN · DNS",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/DNS",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "seasons",
+      "category": "Earth",
+      "title": "Why is December warm in Australia?",
+      "summary": "Earth’s tilted axis changes how directly sunlight lands and how long each hemisphere gets daylight. The two halves of Earth experience opposite seasons.",
+      "steps": [
+        [
+          "Tilt",
+          "Earth’s axis is tilted about 23.5 degrees from the perpendicular to its orbit. It keeps pointing in nearly the same direction through the year."
+        ],
+        [
+          "December",
+          "The Southern Hemisphere leans toward the Sun. Much of Australia gets longer days and more direct sunlight than in June."
+        ],
+        [
+          "June",
+          "Half an orbit later, the Northern Hemisphere leans toward the Sun. The pattern reverses."
+        ]
+      ],
+      "detail": "Shine a torch straight onto paper, then tilt it. The same beam spreads over a larger area and looks dimmer. The angle of sunlight works similarly. Changes in Earth’s distance from the Sun cannot explain opposite seasons on the same day.",
+      "recall": "Why does a lower winter Sun deliver less energy per square metre?",
+      "sources": [
+        {
+          "label": "NASA · Seasons and tilt",
+          "url": "https://spaceplace.nasa.gov/seasons/en/",
+          "video": false
+        },
+        {
+          "label": "Watch · What causes seasons?",
+          "url": "https://science.nasa.gov/eclips/videos/what-causes-seasons/",
+          "video": true
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "category": "Technology",
+      "title": "Why does a page load faster the second time?",
+      "summary": "A cache keeps copies of things you may need again. Reusing a nearby copy can save a trip across the internet.",
+      "steps": [
+        [
+          "First visit",
+          "Your browser requests the page and its images. The server can tell it how long each response may be reused."
+        ],
+        [
+          "Return",
+          "The browser can display a fresh cached logo immediately. Other parts of the page may still need to be downloaded."
+        ],
+        [
+          "Recheck",
+          "An expired copy can sometimes be checked against the server. If unchanged, the server can confirm that without sending all the bytes again."
+        ]
+      ],
+      "detail": "A shop’s logo changes rarely, while its stock count might change every minute. Different cache rules let those two pieces age differently. A cache may be cleared at any time, so a cached document is a poor substitute for a backup.",
+      "recall": "Which would you keep longer, a logo or a live train status? Why?",
+      "sources": [
+        {
+          "label": "MDN · HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+          "video": false
+        }
+      ]
+    },
+    {
+      "id": "packets",
+      "category": "Internet",
+      "title": "How does one photo cross many networks?",
+      "summary": "A photo can travel in small units called packets. Network equipment forwards each unit toward its destination.",
+      "steps": [
+        [
+          "Split",
+          "The sender divides the data into manageable chunks. Each packet carries a header with information needed for delivery."
+        ],
+        [
+          "Forward",
+          "Routers inspect the destination and choose a next hop. Packets in one transfer can arrive out of order."
+        ],
+        [
+          "Rebuild",
+          "When a transfer uses TCP, the receiving side uses sequence numbers to put bytes back in order. Missing data can be sent again."
+        ]
+      ],
+      "detail": "Imagine sending a book in numbered envelopes. A missing envelope only requires resending the pages inside it. A live voice call has a different priority. An old sound arriving late may be less useful than simply continuing with the next sound.",
+      "recall": "Why might a file transfer wait for missing data while a call keeps going?",
+      "sources": [
+        {
+          "label": "MDN · TCP",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP",
+          "video": false
+        }
+      ]
+    }
+  ]
+}
